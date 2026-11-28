@@ -40,9 +40,19 @@ const MB_HAPPY=[0,0,0,0,0, 0,1,0,1,0, 0,0,0,0,0, 1,0,0,0,1, 0,1,1,1,0];
 function mbPlug(c){if(!SIM()){delete DEV(c).usb0;return 0}const d=DEV(c),n=performance.now();if(d.usb0==null)d.usb0=n;const e=Math.min(1,(n-d.usb0)/650);if(e<1&&!mbPlug.q){mbPlug.q=1;requestAnimationFrame(()=>{mbPlug.q=0;try{if(pbOn())pbRender();else renderComps()}catch(_){}})}return 1-Math.pow(1-e,3)}
 function mbMx(c,pl){const d=DEV(c);if(typeof mcuCode==='function'&&mcuCode(c))return d.mx||[];return pl>=1?MB_HAPPY:[]}
 function mbUsb(p){const dy=(1-p)*-46;return`<g transform="translate(0 ${dy.toFixed(1)})">${bR(93,-30,14,24,'#c9ced3',bStk('#8e959b',.6)+' rx="1"')}${bR(95,-27,10,3,'#7d848a')}${bR(87,-62,26,34,'#1f1f1f',' rx="3"')}${bR(91,-58,18,26,'#2c2c2c',' rx="2"')}${bR(95,-96,10,36,'#1a1a1a',' rx="3"')}${bR(97,-120,6,26,'#1a1a1a',' rx="3"')}${bP('M100,-116l-2,5h2l-1,4l3,-6h-2l1,-3z','#f2c200')}</g>`}
+/* número com 3 algarismos, como os mostradores do Tinkercad: 29.1 V, 5.30 V, 120 mA, 3.40 A */
+/* botão giratório da fonte: o ângulo do mouse em volta do botão vira o valor (0 a 30 V ou 0 a 5 A), como no Tinkercad */
+function pbKnob(d,e){let a=Math.atan2(e.clientY-d.cy,e.clientX-d.cx)*180/Math.PI;a=(a-135+720)%360;if(a>300)a=0;const f=Math.max(0,Math.min(1,a/270)),c=d.c;let v;
+ if(d.opts){v=d.opts[Math.min(d.opts.length-1,Math.floor(f*d.opts.length))]}
+ else if(d.log){const x=d.min*Math.pow(d.max/d.min,f);const p=Math.pow(10,Math.floor(Math.log10(x))-1);v=Math.round(x/p)*p;v=+v.toPrecision(3)}
+ else{const x=d.min+(d.max-d.min)*f;v=Math.round(x/d.step)*d.step;v=+v.toFixed(3)}
+ if(c[d.k]===v||+c[d.k]===v)return;c[d.k]=v;if(c.type==='psub'){const dv=DEV(c);if(d.k==='V'){dv.v=v;dv.cc=false}}solve();refresh(true);pbRender()}
+/* fração (0–1) que o ponteiro do botão mostra para o valor atual */
+function pbKf(v,min,max,log){v=+v||0;return log?Math.log(Math.max(min,v)/min)/Math.log(max/min):(v-min)/(max-min)}
+function pbFmt(v,u){const a=Math.abs(v);if(u==='A'&&a<1){const m=a*1000;return(m>=100?m.toFixed(0):m>=10?m.toFixed(1):m.toFixed(2))+' mA'}return(a>=100?a.toFixed(0):a>=10?a.toFixed(1):a.toFixed(2))+' '+u}
 function pbMeter(val,u){const on=SIM();return bR(-22,-72,74,82,'#1e2124',' rx="6"')+bR(-22,-72,74,82,'none',bStk('#000',.8)+' rx="6"')+bR(-16,-66,62,30,'#0f1210',' rx="3"')+bR(-13,-63,56,24,on?'#cfe3c3':'#9fae98',' rx="1.5"')+
  `<text x="39" y="-45" font-size="11" font-weight="700" font-family="'IBM Plex Mono',monospace" text-anchor="end" fill="#1d2a15">${esc(on?(val||'0 '+u).replace(/\s/g,''):'')}</text>`+
- bC(15,-20,11,'#2b2f33',bStk('#3a3f44',1))+bTc(15,-16,u,12,'#e6e8ea',' font-weight="700"')+bTc(15,-2,u==='V'?tr('VOLTÍMETRO'):tr('AMPERÍMETRO'),3.6,'#8a9096')+
+ bTc(15,-29,u==='V'?tr('VOLTÍMETRO'):tr('AMPERÍMETRO'),4.2,'#8a9096',' font-weight="600"')+bC(15,-14,9,'#2b2f33',bStk('#3a3f44',1))+bTc(15,-10.5,u,10,'#e6e8ea',' font-weight="700"')+
  bC(0,0,5.5,'#c62828',bStk('#7a1414',1))+bC(0,0,2,'#3a0a0a')+bC(30,0,5.5,'#2b2b2b',bStk('#000',1))+bC(30,0,2,'#000')}
 function pbSeg(x,y,w,h,bits,col,off){const t=Math.max(1.4,w*.16),g=t*.75,m=h/2,s=(on,d)=>`<path d="${d}" stroke="${on?col:off}" stroke-width="${t}" stroke-linecap="round" fill="none"${on?` style="filter:drop-shadow(0 0 1.5px ${col})"`:''}/>`,sk=-Math.tan(8*Math.PI/180);
  return`<g transform="translate(${x} ${y}) matrix(1 0 ${sk.toFixed(4)} 1 ${(-sk*h).toFixed(2)} 0)">`+s(bits&1,`M${g},0H${w-g}`)+s(bits&2,`M${w},${g}V${m-g}`)+s(bits&4,`M${w},${m+g}V${h-g}`)+s(bits&8,`M${g},${h}H${w-g}`)+s(bits&16,`M0,${m+g}V${h-g}`)+s(bits&32,`M0,${g}V${m-g}`)+s(bits&64,`M${g},${m}H${w-g}`)+'</g>'+bC(x+w+t*1.5,y+h,t*.7,bits&128?col:off)}
@@ -168,29 +178,32 @@ const PKGS={
   for(let k=0;k<4;k++)s+=pbSeg(-14+k*16,-48,9,22,lit?d.seg[k]||0:0,'#ff3030','#3a2020');s+=bC(16.6,-42,1.3,lit&&d.colon?'#ff3030':'#3a2020')+bC(15.2,-32,1.3,lit&&d.colon?'#ff3030':'#3a2020');
   return s+rng(4).map(i=>bTc(i*10,-11,['CLK','DIO','VCC','GND'][i],3.4,'#fff')).join('')}}),
  usba:c=>({pins:pbRow(4),box:[-8,-46,38,1],art:()=>rng(4).map(i=>bLeg(i*10,-8,i*10,0)).join('')+bR(-6,-14,42,8,'#4a2d6b',' rx="1"')+bR(-4,-44,38,32,'#c4cad0',' rx="1.5"')+bR(1,-38,28,12,'#2b2b2b')+bR(3,-34,24,3,'#c9a227')+bShade(-4,-44,38,32,1.5)}),
- mmeter:c=>({pins:[[0,0],[3,0],[6,0]],sock:1,box:[-18,-156,78,9],art:c=>{const r=SIM()?mmRead(c):'',m=c.m||'V',ang={V:-40,R:0,A:40}[m]||0;return bR(-16,-154,92,162,'#f0b429',' rx="9"')+bR(-10,-148,80,150,'#33363b',' rx="6"')+bR(-4,-142,68,30,'#b9d3a8',' rx="2"')+
-  `<text x="60" y="-121" font-size="13" font-family="'IBM Plex Mono',monospace" text-anchor="end" fill="#1d2a15">${esc(r||'0.000')}</text>`+bC(30,-76,20,'#1d1d1d')+`<g transform="rotate(${ang} 30 -76)">${bR(28,-96,4,16,'#e9ecef',' rx="1.5"')}</g>`+bTc(10,-100,'V',m==='V'?7:6,m==='V'?'#ffd34d':'#9aa0a6')+bTc(30,-104,'Ω',m==='R'?7:6,m==='R'?'#ffd34d':'#9aa0a6')+bTc(50,-100,'A',m==='A'?7:6,m==='A'?'#ffd34d':'#9aa0a6')+(SIM()?bTc(30,-56,tr('clique: trocar escala'),4.2,'#9aa0a6'):'')+
+ /* multímetro (desenho original): durante a simulação, clique em V, Ω ou A (ou no seletor) para trocar a escala */
+ mmeter:c=>({pins:[[0,0],[3,0],[6,0]],sock:1,box:[-18,-156,78,9],art:c=>{const r=SIM()?mmRead(c):'',m=c.m||'V',ang={V:-40,R:0,A:40}[m]||0,lb=(x,y,t,k)=>`<g class="pbhit" data-hx="${{A:2001,V:2002,R:2003}[k]}" data-hy="0"><circle cx="${x}" cy="${y-2}" r="7" fill="transparent"/>${bTc(x,y,t,m===k?7:6,m===k?'#ffd34d':'#9aa0a6',' pointer-events="none"')}</g>`;
+  return bR(-16,-154,92,162,'#f0b429',' rx="9"')+bR(-10,-148,80,150,'#33363b',' rx="6"')+bR(-4,-142,68,30,'#b9d3a8',' rx="2"')+
+  `<text x="60" y="-121" font-size="13" font-family="'IBM Plex Mono',monospace" text-anchor="end" fill="#1d2a15">${esc(r||'0.000')}</text>`+`<g class="pbhit" data-hx="2000" data-hy="0">${bC(30,-76,20,'#1d1d1d')}<g transform="rotate(${ang} 30 -76)">${bR(28,-96,4,16,'#e9ecef',' rx="1.5"')}</g></g>`+lb(10,-100,'V','V')+lb(30,-104,'Ω','R')+lb(50,-100,'A','A')+
   [[0,'#111','COM',1],[30,'#c62828','VΩ',m!=='A'],[60,'#c62828','A',m==='A']].map(([x,k,t,u])=>bC(x,0,5.5,k,bStk(u?'#ffd34d':'#999',u?1.6:1.2))+bC(x,0,2,'#000')+bTc(x,-10,t,5,u?'#fff':'#9aa0a6')).join('')}}),
  /* fonte de bancada no estilo do Tinkercad: dois mostradores, botões com escala, lâmpadas CV/CC, chave ON e bornes */
  psub:c=>({pins:[[0,0],[3,0]],sock:1,box:[-66,-108,176,16],art:c=>{const o=SIM()&&rt.A&&rt.A.m[c.id],d=DEV(c),on=SIM(),v=o?Math.abs(VD(c,0,1)):+c.V,i=o?o.i:0,
    kn=(x,y,f)=>{let t='';for(let k=0;k<36;k++){const a=k*10*Math.PI/180;t+=`<line x1="${(x+Math.cos(a)*12.2).toFixed(1)}" y1="${(y+Math.sin(a)*12.2).toFixed(1)}" x2="${(x+Math.cos(a)*14).toFixed(1)}" y2="${(y+Math.sin(a)*14).toFixed(1)}" stroke="#555" stroke-width=".7"/>`}const a=(135+270*Math.max(0,Math.min(1,f)))*Math.PI/180;return bC(x,y,14,'#e9ebed',bStk('#9aa0a6',.8))+t+bC(x,y,11,'#f4f5f6')+bC(x+Math.cos(a)*7.5,y+Math.sin(a)*7.5,1.6,'#333')},
    lcd=(y,txt)=>bR(-60,y,86,32,'#4d4d4d',' rx="2"')+bR(-56,y+4,78,24,'#dfe9ee')+`<text x="-50" y="${y+23}" font-size="15" font-weight="700" font-family="Arial,sans-serif" fill="#3a3a3a">${esc(txt)}</text>`;
-   return bR(-64,-106,172,118,'#dcdfe2',' rx="4"')+bR(-64,-106,172,118,'none',bStk('#b9bec3',.8)+' rx="4"')+lcd(-98,v.toFixed(1)+' V')+lcd(-58,Math.abs(i).toFixed(2)+' A')+
-    kn(52,-82,(+c.V||0)/30)+kn(52,-42,(+c.Ilim||0)/5)+bTc(37,-64,'0',4,'#555')+bTc(70,-64,'30 V',4,'#555')+bTc(37,-24,'0',4,'#555')+bTc(70,-24,'5 A',4,'#555')+
-    bC(76,-100,2.2,on&&!d.cc?'#2ecc40':'#c9cdd1')+bT(80,-98.5,'CV',4,'#555')+bC(76,-60,2.2,on&&d.cc?'#ff8a3d':'#c9cdd1')+bT(80,-58.5,'CC',4,'#555')+
+   return bR(-64,-106,172,118,'#dcdfe2',' rx="4"')+bR(-64,-106,172,118,'none',bStk('#b9bec3',.8)+' rx="4"')+lcd(-98,on&&!d.off?pbFmt(v,'V'):'')+lcd(-58,on&&!d.off?pbFmt(Math.abs(i),'A'):'')+
+    `<g class="pbknob" data-k="V" data-max="30">${kn(52,-82,(+c.V||0)/30)}</g><g class="pbknob" data-k="Ilim" data-max="5">${kn(52,-42,(+c.Ilim||0)/5)}</g>`+bTc(37,-64,'0',4,'#555')+bTc(70,-64,'30 V',4,'#555')+bTc(37,-24,'0',4,'#555')+bTc(70,-24,'5 A',4,'#555')+
+    bC(76,-100,2.2,on&&!d.off&&!d.cc?'#2ecc40':'#c9cdd1')+bT(80,-98.5,'CV',4,'#555')+bC(76,-60,2.2,on&&!d.off&&d.cc?'#2ecc40':'#c9cdd1')+bT(80,-58.5,'CC',4,'#555')+
     bR(-64,-14,172,26,'#cfd3d7',' rx="0"')+bP('M-64,-14H108V8Q108,12 104,12H-60Q-64,12 -64,8Z','#cfd3d7')+
-    bR(-58,-7,30,14,on?'#bfe3c4':'#bfc4c9',' rx="7"')+bC(on?-35:-51,0,6,'#4a4f54')+bT(on?-55:-44,2,'ON',4.5,'#444',' font-weight="700"')+
+    `<g class="pbhit" data-hx="3001" data-hy="0">${bR(-58,-7,30,14,on&&!d.off?'#bfe3c4':'#bfc4c9',' rx="7"')+bC(on&&!d.off?-35:-51,0,6,'#4a4f54')+bT(on&&!d.off?-55:-44,2,d.off||!on?'OFF':'ON',4.5,'#444',' font-weight="700" pointer-events="none"')}</g>`+
     bC(0,0,6,'#c62828',bStk('#7a1414',1))+bC(0,0,2.2,'#3a0a0a')+bC(30,0,6,'#2b2b2b',bStk('#000',1))+bC(30,0,2.2,'#000')+bTc(0,-9,'+',6,'#444')+bTc(30,-9,'−',6,'#444')+
     bT(62,-1,'VOLTAGE',4,'#9aa0a6',' font-weight="700"')+bT(62,5,'SUPPLY',4,'#9aa0a6',' font-weight="700"')+bP('M98,-6l-4,7h3l-2,6l6,-8h-3l2,-5z','#b5bbc0')}}),
 
- /* gerador de função: tela com a forma de onda, botões de frequência, amplitude e nível CC, saída + e COM */
+ /* gerador de função: tela com a forma de onda e 4 botões que funcionam (arraste para girar durante a simulação): forma, frequência, amplitude e nível CC */
  fgen:c=>({pins:[[0,0],[3,0]],sock:1,box:[-66,-108,176,16],art:c=>{const w=c.w||'sq',on=SIM(),wave={sin:'M-50,-74q6,-14 12,0t12,0t12,0t12,0t12,0t12,0',sq:'M-50,-74v-9h12v18h12v-18h12v18h12v-18h12v18h12v-9',tri:'M-50,-74l6,-9l12,18l12,-18l12,18l12,-18l6,9',saw:'M-50,-66l12,-17v17l12,-17v17l12,-17v17l12,-17v17l12,-17v17'}[w];
-   const kn=(x,y,l)=>bC(x,y,10,'#3c4248',bStk('#1c1f22',1))+bC(x,y,7,'#555c63')+bR(x-.8,y-9,1.6,5,'#e9ecef')+bTc(x,y+17,l,4.4,'#c4cad0');
+   const kn=(x,y,l,f,attrs)=>{const a=(135+270*Math.max(0,Math.min(1,f)))*Math.PI/180;return`<g class="pbknob" ${attrs}>${bC(x,y,10,'#3c4248',bStk('#1c1f22',1))+bC(x,y,7.5,'#555c63')+bC(x+Math.cos(a)*5.5,y+Math.sin(a)*5.5,1.5,'#e9ecef')}</g>`+bTc(x,y+16,l,4.6,'#c4cad0')};
+   const WV=['sin','sq','tri','saw'];
    return bR(-64,-106,172,118,'#2b3036',' rx="4"')+bR(-58,-100,104,50,'#141a17',' rx="2"')+bR(-55,-97,98,44,'#0b1a12')+bP(wave,'none',` stroke="#6cf09a" stroke-width="1.6"${on?'':' opacity=".55"'}`)+
-    bT(-52,-57,`${fmtE(+c.f,'Hz')}  ${fmtE(+c.Vpp,'V')}pp`,5.5,'#6cf09a')+bT(56,-92,tr('GERADOR'),5,'#c4cad0',' font-weight="700"')+bT(56,-85,tr('DE FUNÇÃO'),5,'#c4cad0',' font-weight="700"')+
-    kn(66,-66,'Hz')+kn(92,-66,'V')+kn(-40,-30,tr('forma'))+kn(-12,-30,'Hz')+kn(66,-30,'Vpp')+kn(92,-30,'CC')+
+    bT(-52,-57,`${fmtE(+c.f,'Hz')}  ${fmtE(+c.Vpp,'V')}pp  ${+c.off?fmtE(+c.off,'V')+' CC':''}`,5.5,'#6cf09a')+bTc(80,-93,tr('GERADOR'),5,'#c4cad0',' font-weight="700"')+bTc(80,-86,tr('DE FUNÇÃO'),5,'#c4cad0',' font-weight="700"')+
+    kn(66,-68,tr('Forma'),(WV.indexOf(w)+.5)/4,'data-k="w" data-max="1" data-opts="sin,sq,tri,saw"')+kn(94,-68,'Hz',pbKf(c.f,.1,10000,1),'data-k="f" data-min="0.1" data-max="10000" data-log="1"')+
+    kn(-30,-35,'Vpp',pbKf(c.Vpp,0,20),'data-k="Vpp" data-min="0" data-max="20" data-step="0.1"')+kn(2,-35,tr('Nível CC'),pbKf(c.off,-10,10),'data-k="off" data-min="-10" data-max="10" data-step="0.1"')+
     bR(-64,-14,172,26,'#23272c')+bC(0,0,6,'#c62828',bStk('#7a1414',1))+bC(0,0,2.2,'#3a0a0a')+bC(30,0,6,'#111',bStk('#000',1))+bC(30,0,2.2,'#000')+bTc(0,-9,'+',6,'#ddd')+bTc(30,-9,'COM',4.6,'#ddd')+bC(-52,0,3,on?'#2ecc40':'#41474d')+bT(-46,2,'ON',4.5,'#c4cad0')}}),
-
  scope:c=>({pins:[[0,0],[2,0],[5,0],[7,0]],sock:1,box:[-22,-124,94,9],art:c=>{const v1=pbOnS()?VD(c,0,1):0,v2=pbOnS()?VD(c,2,3):0;let s=bR(-20,-122,110,130,'#3b3f45',' rx="5"')+bR(-14,-116,98,70,'#0b1a12',' rx="2"');for(let i=1;i<6;i++)s+=bR(-14+i*16.3,-116,.5,70,'#1f3a2a');for(let j=1;j<4;j++)s+=bR(-14,-116+j*17.5,98,.5,'#1f3a2a');
   const hs=[0,1].map(ch=>SIM()&&rt.wv&&rt.wv[c.id+':'+ch]),t1=SIM()?rt.simT:0,t0=t1-(+S.sp||1)*(typeof simK==='function'&&simK()>1?4:20);let mx=-Infinity,mn=Infinity;hs.forEach(h=>h&&h.forEach(([t,v])=>{if(t>=t0){mx=Math.max(mx,v);mn=Math.min(mn,v)}}));
   if(!(mx>mn)){mx=(isFinite(mx)?mx:0)+1;mn=(isFinite(mn)?mn:0)-1}const pad=(mx-mn)*.1;mx+=pad;mn-=pad;const tr2=(h,col)=>{if(!h||h.length<2)return'';const q=h.filter(([t])=>t>=t0);if(q.length<2)return'';const tt=Math.max(1e-9,t1-Math.max(t0,q[0][0]));return`<polyline fill="none" stroke="${col}" stroke-width="1.3" stroke-linejoin="round" points="${q.map(([t,v])=>`${(-14+98*(t-Math.max(t0,q[0][0]))/tt).toFixed(1)},${(-48-66*(v-mn)/(mx-mn)).toFixed(1)}`).join(' ')}"/>`};
@@ -456,6 +469,7 @@ body.sim #pbv .pbpart.act .pbhit{cursor:pointer}
 #pbv .pbbend{fill:#fff;stroke:var(--pick);stroke-width:1.4;cursor:move}
 #pbO{pointer-events:none}
 #pbv .pbprobe{cursor:grab}
+body.sim #pbv .pbknob{cursor:grab}body.sim #pbv .pbknob:hover circle:first-child{stroke:#f2c014}
 #pbv .pbendh{fill:rgba(22,104,201,.18);stroke:var(--pick);stroke-width:1.4;cursor:grab}
 #pbv .pbbd{cursor:move}
 #pbv text{user-select:none}
@@ -493,6 +507,7 @@ body.sim #pbv .pbpart.act .pbhit{cursor:pointer}
   if(e.button===1){e.preventDefault();pan();return}if(e.button!==0)return;
   const prEl=e.target.closest('.pbprobe');if(prEl){const c=byId(prEl.dataset.id);if(c){if(mode==='edit')pushHist();{const p0=pbWorld(e),t0=prTip(c,prEl.dataset.p);pbDrag={t:'probe',c,w:prEl.dataset.p,moved:false,ox:t0.x-p0.x,oy:t0.y-p0.y}}try{sv.setPointerCapture(e.pointerId)}catch(_){}}return}
   const gEl=e.target.closest('.pbpart'),c=gEl&&byId(gEl.dataset.id);
+  if(mode==='sim'&&c){const kb=e.target.closest('.pbknob');if(kb){e.preventDefault();const r=kb.getBoundingClientRect();const ds=kb.dataset;pbDrag={t:'knob',c,k:ds.k,min:+(ds.min||0),max:+ds.max,step:+(ds.step||(ds.k==='V'?.1:.01)),log:!!ds.log,opts:ds.opts?ds.opts.split(','):null,cx:r.left+r.width/2,cy:r.top+r.height/2};try{sv.setPointerCapture(e.pointerId)}catch(_){}pbKnob(pbDrag,e);return}}
   if(mode==='sim'){if(!c){pan();return}const d=D(c),hit=e.target.closest('.pbhit');
    if(hit&&d.hitClick){e.preventDefault();const r=d.hitClick(c,+hit.dataset.hx,+hit.dataset.hy);if(r==='hold')pbHeld=c;solve();refresh(true);return}
    if(e.shiftKey&&c.type==='btn'&&!c.latch){rt.btn[c.id]=!rt.btn[c.id];logE(`${c.tag} ${rt.btn[c.id]?'segurada apertada (Shift + clique de novo para soltar)':'solta'}`,'a');solve();refresh(true);return}
@@ -523,7 +538,7 @@ body.sim #pbv .pbpart.act .pbhit{cursor:pointer}
   const p=pbWorld(e);pbPtr=p;pbPtrIn=true;const d=pbDrag;
   if(d&&d.t==='wire'&&Math.hypot(e.clientX-d.sx,e.clientY-d.sy)>6)d.moved=true;
   if(d&&d.t==='box'){d.x1=p.x;d.y1=p.y;pbOverlay();return}
-  if(d&&d.t==='tag'){d.moved=true;d.c.pbtx=Math.round(d.tx+p.x-d.x0);d.c.pbty=Math.round(d.ty+p.y-d.y0);pbRender();return}if(d&&d.t==='probe'){d.moved=true;const q={x:p.x+(d.ox||0),y:p.y+(d.oy||0)},a=prAim(d.c,q);d.c['pr'+d.w]=prStr({px:a?a.x:q.x,py:a?a.y:q.y});pbHover=a?{pin:a.pin,net:a.net,x:a.x,y:a.y,k:'e'}:null;pbRender();pbOverlay();return}
+  if(d&&d.t==='knob'){pbKnob(d,e);return}if(d&&d.t==='tag'){d.moved=true;d.c.pbtx=Math.round(d.tx+p.x-d.x0);d.c.pbty=Math.round(d.ty+p.y-d.y0);pbRender();return}if(d&&d.t==='probe'){d.moved=true;const q={x:p.x+(d.ox||0),y:p.y+(d.oy||0)},a=prAim(d.c,q);d.c['pr'+d.w]=prStr({px:a?a.x:q.x,py:a?a.y:q.y});pbHover=a?{pin:a.pin,net:a.net,x:a.x,y:a.y,k:'e'}:null;pbRender();pbOverlay();return}
   if(d&&d.t==='pan'){pbV.x=d.vx+e.clientX-d.sx;pbV.y=d.vy+e.clientY-d.sy;d.moved=true;pbApplyView();return}
   if(d&&d.t==='part'){const dx=Math.round((p.x-d.sx)/PBP)*PBP,dy=Math.round((p.y-d.sy)/PBP)*PBP;if(!d.moved&&!dx&&!dy)return;if(!d.moved){pushHist();d.moved=true}for(const id of d.ids){const o=byId(id);if(o){o.pbx=d.orig[id].x+dx;o.pby=d.orig[id].y+dy}}pbRender();return}
   if(d&&d.t==='board'){const dx=Math.round((p.x-d.sx)/PBP)*PBP,dy=Math.round((p.y-d.sy)/PBP)*PBP;if(!d.moved&&!dx&&!dy)return;if(!d.moved){pushHist();d.moved=true}d.bd.x=d.orig.bd.x+dx;d.bd.y=d.orig.bd.y+dy;
@@ -536,7 +551,7 @@ body.sim #pbv .pbpart.act .pbhit{cursor:pointer}
   else if(!body){const h=pbHoleAt(p);if(h)hv={net:h.net,x:h.x,y:h.y,tip:h.rail!=null?`${tr('Barramento')} ${h.rail%2?'+':'−'}`:`${h.row}${h.col}`}}
   if(pbTool){pbTool.snap=hv?{x:hv.x,y:hv.y}:null}
   const k=hv?hv.x+','+hv.y+(hv.tip||''):'';if(k!==(pbHover?pbHover.k:'')||pbTool||(tool&&tool.key)){pbHover=hv?{...hv,k}:null;pbOverlay()}});
- const up=e=>{if(e&&TP.has(e.pointerId)){TP.delete(e.pointerId);if(pinch){if(TP.size<2)pinch=null;return}}const d=pbDrag;pbDrag=null;if(d&&d.t==='wire'){if(d.moved&&pbTool){const end=pbEndAt({target:document.body},pbPtr);if(end&&!sameEnd(end,pbTool.from))pbFinishWire(end);else{pbTool=null;pbRender()}}return}if(d&&d.t==='tag'){if(d.moved)commit();else{hist.pop&&hist.pop();updUndoBtns&&updUndoBtns()}return}if(d&&d.t==='probe'){if(d.moved){const q={x:pbPtr.x+(d.ox||0),y:pbPtr.y+(d.oy||0)},a=prAim(d.c,q);d.c['pr'+d.w]=prStr(a?a.end:{px:q.x,py:q.y});pbHover=null;if(mode==='edit')commit();else{save();pbRender();refresh(true)}}return}if(d&&d.t==='end'){if(d.moved){pbMoveEnd(d.v,d.which,pbEndAt({target:document.body},pbPtr));pbPrune();save();pbRender()}else pbRender();return}if(d&&d.t==='box'){pbBoxSel(d);return}pbKeep=null;if(d&&(d.t==='part'||d.t==='board'||d.t==='bend')&&d.moved){pbPrune();commit()}else if(d&&d.t!=='pan')pbOverlay();
+ const up=e=>{if(e&&TP.has(e.pointerId)){TP.delete(e.pointerId);if(pinch){if(TP.size<2)pinch=null;return}}const d=pbDrag;pbDrag=null;if(d&&d.t==='wire'){if(d.moved&&pbTool){const end=pbEndAt({target:document.body},pbPtr);if(end&&!sameEnd(end,pbTool.from))pbFinishWire(end);else{pbTool=null;pbRender()}}return}if(d&&d.t==='knob'){save();renderProps();return}if(d&&d.t==='tag'){if(d.moved)commit();else{hist.pop&&hist.pop();updUndoBtns&&updUndoBtns()}return}if(d&&d.t==='probe'){if(d.moved){const q={x:pbPtr.x+(d.ox||0),y:pbPtr.y+(d.oy||0)},a=prAim(d.c,q);d.c['pr'+d.w]=prStr(a?a.end:{px:q.x,py:q.y});pbHover=null;if(mode==='edit')commit();else{save();pbRender();refresh(true)}}return}if(d&&d.t==='end'){if(d.moved){pbMoveEnd(d.v,d.which,pbEndAt({target:document.body},pbPtr));pbPrune();save();pbRender()}else pbRender();return}if(d&&d.t==='box'){pbBoxSel(d);return}pbKeep=null;if(d&&(d.t==='part'||d.t==='board'||d.t==='bend')&&d.moved){pbPrune();commit()}else if(d&&d.t!=='pan')pbOverlay();
   if(pbHeld&&rt){const dd=D(pbHeld);if(dd.release)dd.release(pbHeld);pbHeld=null;solve();refresh(true)}pbHeld=null};
  addEventListener('pointerup',up);addEventListener('pointercancel',up);
  sv.addEventListener('pointerleave',()=>{if(pbHover){pbHover=null;pbOverlay()}});

@@ -146,9 +146,9 @@ function mcuRuntime(c,prog,M){let API=null;const S0=rt.mcu[c.id],G={},cfg=M;let 
   Adafruit_Microbit_Matrix:()=>{const o={begin:()=>{},clear:()=>{mx(new Array(25).fill(0))},fillScreen:v=>mx(new Array(25).fill(v?1:0)),drawPixel:(x,y,v)=>{const d=DEV(c);d.mx=d.mx||new Array(25).fill(0);if(x>=0&&x<5&&y>=0&&y<5)d.mx[y*5+x]=v?1:0;S0.dirty=1},
    print:function*(x){const s=String(fmtV(x));for(const ch of s){mx(FONT5(ch));yield sp(.4)}if(s.length>1)mx(new Array(25).fill(0))},show:b=>{if(Array.isArray(b)){const m=[];for(let y=0;y<5;y++)for(let x=0;x<5;x++)m.push((b[y]>>(4-x))&1);mx(m)}},scrollText:function*(s){yield*o.print(s)}};const mx=a=>{DEV(c).mx=a;S0.dirty=1};return o}};
  function lcdObj(find){const o={cols:16,rows:2,lines:['',''],cur:[0,0],on:true,curs:false,bl:true,
-  sync:()=>{for(const d of find()){const z=DEV(d);z.lines=o.lines.map(l=>l.padEnd(16,' ').slice(0,16));z.cur=o.cur.slice();z.cursor=o.curs;z.on=o.on;z.bl=o.bl}S0.dirty=1},
-  begin:(cc=16,r=2)=>{o.cols=cc;o.rows=r;o.clear()},init:()=>o.clear(),clear:()=>{o.lines=['                ','                '];o.cur=[0,0];o.sync()},home:()=>{o.cur=[0,0];o.sync()},
-  setCursor:(x,y)=>{o.cur=[Math.max(0,Math.min(39,x)),Math.max(0,Math.min(1,y))];o.sync()},write:ch=>o.print(typeof ch==='number'?String.fromCharCode(ch):String(ch)),
+  sync:()=>{for(const d of find()){const z=DEV(d);const W=d.look==='2004'?20:16,Hh=d.look==='2004'?4:2;z.lines=Array.from({length:Hh},(_,i)=>(o.lines[i]||'').padEnd(W,' ').slice(0,W));z.cur=o.cur.slice();z.cursor=o.curs;z.on=o.on;z.bl=o.bl}S0.dirty=1},
+  begin:(cc=16,r=2)=>{o.cols=cc;o.rows=r;o.clear()},init:()=>o.clear(),clear:()=>{o.lines=['','','',''];o.cur=[0,0];o.sync()},home:()=>{o.cur=[0,0];o.sync()},
+  setCursor:(x,y)=>{o.cur=[Math.max(0,Math.min(39,x)),Math.max(0,Math.min(3,y))];o.sync()},write:ch=>o.print(typeof ch==='number'?String.fromCharCode(ch):String(ch)),
   print:(x,f)=>{const s=fmtV(x,f);for(const ch of s){const[cx,cy]=o.cur;const L=(o.lines[cy]||'').padEnd(40,' ');o.lines[cy]=(L.slice(0,cx)+ch+L.slice(cx+1)).replace(/\s+$/,'');o.cur=[cx+1,cy]}o.sync();return s.length},
   cursor:()=>{o.curs=true;o.sync()},noCursor:()=>{o.curs=false;o.sync()},blink:()=>{o.curs=true;o.sync()},noBlink:()=>{},display:()=>{o.on=true;o.sync()},noDisplay:()=>{o.on=false;o.sync()},
   backlight:()=>{o.bl=true;o.sync()},noBacklight:()=>{o.bl=false;o.sync()},scrollDisplayLeft:()=>{o.lines=o.lines.map(l=>l.slice(1));o.sync()},scrollDisplayRight:()=>{o.lines=o.lines.map(l=>' '+l);o.sync()},

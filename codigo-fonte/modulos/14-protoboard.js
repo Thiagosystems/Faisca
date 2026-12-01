@@ -21,6 +21,8 @@ const bC=(x,y,r,f,ex='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"${ex}
 const bP=(d,f,ex='')=>`<path d="${d}" fill="${f}"${ex}/>`;
 const bT=(x,y,s,sz,f,ex='')=>`<text x="${x}" y="${y}" font-size="${sz}" fill="${f}"${ex}>${esc(s)}</text>`;
 const bTc=(x,y,s,sz,f,ex='')=>bT(x,y,s,sz,f,` text-anchor="middle"${ex}`);
+/* texto de telinha (LCD, mostradores, osciloscópio): mesma fonte monoespaçada em negrito em todas */
+const bTm=(x,y,s,sz,f,ex='')=>bT(x,y,s,sz,f,` font-family="'IBM Plex Mono',ui-monospace,monospace" font-weight="700"${ex}`);
 const bLeg=(x1,y1,x2,y2,w=1.7,col='#a8afb7')=>`<path d="M${x1},${y1}L${x2},${y2}" stroke="${col}" stroke-width="${w}" stroke-linecap="round" fill="none"/>`;
 const bWire=(d,col,w=2)=>`<path d="${d}" stroke="${col[0]==='#'?pbShadeCol(col,-.35):'rgba(0,0,0,.35)'}" stroke-width="${w+.9}" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="${d}" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;
 const bShade=()=>'';
@@ -181,12 +183,12 @@ const PKGS={
  /* multímetro (desenho original): durante a simulação, clique em V, Ω ou A (ou no seletor) para trocar a escala */
  mmeter:c=>({pins:[[0,0],[3,0],[6,0]],sock:1,box:[-18,-156,78,9],art:c=>{const r=SIM()?mmRead(c):'',m=c.m||'V',ang={V:-40,R:0,A:40}[m]||0,lb=(x,y,t,k)=>`<g class="pbhit" data-hx="${{A:2001,V:2002,R:2003}[k]}" data-hy="0"><circle cx="${x}" cy="${y-2}" r="7" fill="transparent"/>${bTc(x,y,t,m===k?7:6,m===k?'#ffd34d':'#9aa0a6',' pointer-events="none"')}</g>`;
   return bR(-16,-154,92,162,'#f0b429',' rx="9"')+bR(-10,-148,80,150,'#33363b',' rx="6"')+bR(-4,-142,68,30,'#b9d3a8',' rx="2"')+
-  `<text x="60" y="-121" font-size="13" font-family="'IBM Plex Mono',monospace" text-anchor="end" fill="#1d2a15">${esc(r||'0.000')}</text>`+`<g class="pbhit" data-hx="2000" data-hy="0">${bC(30,-76,20,'#1d1d1d')}<g transform="rotate(${ang} 30 -76)">${bR(28,-96,4,16,'#e9ecef',' rx="1.5"')}</g></g>`+lb(10,-100,'V','V')+lb(30,-104,'Ω','R')+lb(50,-100,'A','A')+
+  `<text x="60" y="-121" font-size="13" font-family="'IBM Plex Mono',ui-monospace,monospace" font-weight="700" text-anchor="end" fill="#1d2a15">${esc(r||'0.000')}</text>`+`<g class="pbhit" data-hx="2000" data-hy="0">${bC(30,-76,20,'#1d1d1d')}<g transform="rotate(${ang} 30 -76)">${bR(28,-96,4,16,'#e9ecef',' rx="1.5"')}</g></g>`+lb(10,-100,'V','V')+lb(30,-104,'Ω','R')+lb(50,-100,'A','A')+
   [[0,'#111','COM',1],[30,'#c62828','VΩ',m!=='A'],[60,'#c62828','A',m==='A']].map(([x,k,t,u])=>bC(x,0,5.5,k,bStk(u?'#ffd34d':'#999',u?1.6:1.2))+bC(x,0,2,'#000')+bTc(x,-10,t,5,u?'#fff':'#9aa0a6')).join('')}}),
  /* fonte de bancada no estilo do Tinkercad: dois mostradores, botões com escala, lâmpadas CV/CC, chave ON e bornes */
  psub:c=>({pins:[[0,0],[3,0]],sock:1,box:[-66,-108,176,16],art:c=>{const o=SIM()&&rt.A&&rt.A.m[c.id],d=DEV(c),on=SIM(),v=o?Math.abs(VD(c,0,1)):+c.V,i=o?o.i:0,
    kn=(x,y,f)=>{let t='';for(let k=0;k<36;k++){const a=k*10*Math.PI/180;t+=`<line x1="${(x+Math.cos(a)*12.2).toFixed(1)}" y1="${(y+Math.sin(a)*12.2).toFixed(1)}" x2="${(x+Math.cos(a)*14).toFixed(1)}" y2="${(y+Math.sin(a)*14).toFixed(1)}" stroke="#555" stroke-width=".7"/>`}const a=(135+270*Math.max(0,Math.min(1,f)))*Math.PI/180;return bC(x,y,14,'#e9ebed',bStk('#9aa0a6',.8))+t+bC(x,y,11,'#f4f5f6')+bC(x+Math.cos(a)*7.5,y+Math.sin(a)*7.5,1.6,'#333')},
-   lcd=(y,txt)=>bR(-60,y,86,32,'#4d4d4d',' rx="2"')+bR(-56,y+4,78,24,'#dfe9ee')+`<text x="-50" y="${y+23}" font-size="15" font-weight="700" font-family="Arial,sans-serif" fill="#3a3a3a">${esc(txt)}</text>`;
+   lcd=(y,txt)=>bR(-60,y,86,32,'#4d4d4d',' rx="2"')+bR(-56,y+4,78,24,'#dfe9ee')+`<text x="-50" y="${y+23}" font-size="14" font-family="'IBM Plex Mono',ui-monospace,monospace" font-weight="700" fill="#3a3a3a">${esc(txt)}</text>`;
    return bR(-64,-106,172,118,'#dcdfe2',' rx="4"')+bR(-64,-106,172,118,'none',bStk('#b9bec3',.8)+' rx="4"')+lcd(-98,on&&!d.off?pbFmt(v,'V'):'')+lcd(-58,on&&!d.off?pbFmt(Math.abs(i),'A'):'')+
     `<g class="pbknob" data-k="V" data-max="30">${kn(52,-82,(+c.V||0)/30)}</g><g class="pbknob" data-k="Ilim" data-max="5">${kn(52,-42,(+c.Ilim||0)/5)}</g>`+bTc(37,-64,'0',4,'#555')+bTc(70,-64,'30 V',4,'#555')+bTc(37,-24,'0',4,'#555')+bTc(70,-24,'5 A',4,'#555')+
     bC(76,-100,2.2,on&&!d.off&&!d.cc?'#2ecc40':'#c9cdd1')+bT(80,-98.5,'CV',4,'#555')+bC(76,-60,2.2,on&&!d.off&&d.cc?'#2ecc40':'#c9cdd1')+bT(80,-58.5,'CC',4,'#555')+
@@ -200,7 +202,7 @@ const PKGS={
    const kn=(x,y,l,f,attrs)=>{const a=(135+270*Math.max(0,Math.min(1,f)))*Math.PI/180;return`<g class="pbknob" ${attrs}>${bC(x,y,10,'#3c4248',bStk('#1c1f22',1))+bC(x,y,7.5,'#555c63')+bC(x+Math.cos(a)*5.5,y+Math.sin(a)*5.5,1.5,'#e9ecef')}</g>`+bTc(x,y+16,l,4.6,'#c4cad0')};
    const WV=['sin','sq','tri','saw'];
    return bR(-64,-106,172,118,'#2b3036',' rx="4"')+bR(-58,-100,104,50,'#141a17',' rx="2"')+bR(-55,-97,98,44,'#0b1a12')+bP(wave,'none',` stroke="#6cf09a" stroke-width="1.6"${on?'':' opacity=".55"'}`)+
-    bT(-52,-57,`${fmtE(+c.f,'Hz')}  ${fmtE(+c.Vpp,'V')}pp  ${+c.off?fmtE(+c.off,'V')+' CC':''}`,5.5,'#6cf09a')+bTc(80,-93,tr('GERADOR'),5,'#c4cad0',' font-weight="700"')+bTc(80,-86,tr('DE FUNÇÃO'),5,'#c4cad0',' font-weight="700"')+
+    bTm(-52,-57,`${fmtE(+c.f,'Hz')}  ${fmtE(+c.Vpp,'V')}pp  ${+c.off?fmtE(+c.off,'V')+' CC':''}`,5.5,'#6cf09a')+bTc(80,-93,tr('GERADOR'),5,'#c4cad0',' font-weight="700"')+bTc(80,-86,tr('DE FUNÇÃO'),5,'#c4cad0',' font-weight="700"')+
     kn(66,-68,tr('Forma'),(WV.indexOf(w)+.5)/4,'data-k="w" data-max="1" data-opts="sin,sq,tri,saw"')+kn(94,-68,'Hz',pbKf(c.f,.1,10000,1),'data-k="f" data-min="0.1" data-max="10000" data-log="1"')+
     kn(-30,-35,'Vpp',pbKf(c.Vpp,0,20),'data-k="Vpp" data-min="0" data-max="20" data-step="0.1"')+kn(2,-35,tr('Nível CC'),pbKf(c.off,-10,10),'data-k="off" data-min="-10" data-max="10" data-step="0.1"')+
     bR(-64,-14,172,26,'#23272c')+bC(0,0,6,'#c62828',bStk('#7a1414',1))+bC(0,0,2.2,'#3a0a0a')+bC(30,0,6,'#111',bStk('#000',1))+bC(30,0,2.2,'#000')+bTc(0,-9,'+',6,'#ddd')+bTc(30,-9,'COM',4.6,'#ddd')+bC(-52,0,3,on?'#2ecc40':'#41474d')+bT(-46,2,'ON',4.5,'#c4cad0')}}),
@@ -208,7 +210,7 @@ const PKGS={
   const hs=[0,1].map(ch=>SIM()&&rt.wv&&rt.wv[c.id+':'+ch]),t1=SIM()?rt.simT:0,t0=t1-(+S.sp||1)*(typeof simK==='function'&&simK()>1?4:20);let mx=-Infinity,mn=Infinity;hs.forEach(h=>h&&h.forEach(([t,v])=>{if(t>=t0){mx=Math.max(mx,v);mn=Math.min(mn,v)}}));
   if(!(mx>mn)){mx=(isFinite(mx)?mx:0)+1;mn=(isFinite(mn)?mn:0)-1}const pad=(mx-mn)*.1;mx+=pad;mn-=pad;const tr2=(h,col)=>{if(!h||h.length<2)return'';const q=h.filter(([t])=>t>=t0);if(q.length<2)return'';const tt=Math.max(1e-9,t1-Math.max(t0,q[0][0]));return`<polyline fill="none" stroke="${col}" stroke-width="1.3" stroke-linejoin="round" points="${q.map(([t,v])=>`${(-14+98*(t-Math.max(t0,q[0][0]))/tt).toFixed(1)},${(-48-66*(v-mn)/(mx-mn)).toFixed(1)}`).join(' ')}"/>`};
   const tw=tr2(hs[0],'#f2d13a')+tr2(hs[1],'#46c3ff');
-  return s+bT(-10,-106,`CH1 ${fmtE(v1,'V')}`,6,'#f2d13a')+bT(-10,-96,`CH2 ${fmtE(v2,'V')}`,6,'#46c3ff')+(tw||bR(-14,-81-Math.max(-30,Math.min(30,v1*3)),98,1.2,'#f2d13a')+bR(-14,-81-Math.max(-30,Math.min(30,v2*3)),98,1.2,'#46c3ff'))+
+  return s+bTm(-10,-106,`CH1 ${fmtE(v1,'V')}`,6,'#f2d13a')+bTm(-10,-96,`CH2 ${fmtE(v2,'V')}`,6,'#46c3ff')+(tw||bR(-14,-81-Math.max(-30,Math.min(30,v1*3)),98,1.2,'#f2d13a')+bR(-14,-81-Math.max(-30,Math.min(30,v2*3)),98,1.2,'#46c3ff'))+
    [[0,'#f2d13a','1+'],[20,'#222','1−'],[50,'#46c3ff','2+'],[70,'#222','2−']].map(([x,k,t])=>bC(x,0,5,k,bStk('#999',1.2))+bTc(x,-10,t,5,'#ddd')).join('')}}),
  /* voltímetro e amperímetro de painel: moldura preta, mostrador com o valor e a unidade, bornes vermelho e preto */
  vm:c=>({pins:[[0,0],[3,0]],sock:1,box:[-24,-74,78,14],art:c=>pbMeter(pbOnS()?fmtE(VD(c,0,1),'V'):'','V')}),

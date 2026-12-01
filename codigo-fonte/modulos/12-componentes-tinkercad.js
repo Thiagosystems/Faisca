@@ -137,13 +137,13 @@ mmeter:{n:'Multímetro',own:'MM',act:1,def:{m:'V'},F:[['m','Função','sel',[['V
  /* durante a simulação, clicar no multímetro gira a chave: V → Ω → A */
  hitClick:(c,x)=>{const k={2001:'A',2002:'V',2003:'R'}[x];if(!k){DEFS.mmeter.click(c);return}if(c.m!==k){c.m=k;logE(`${c.tag}: chave em ${{V:'V (tensão)',R:'Ω (resistência)',A:'A (corrente)'}[k]}`,'a');save();try{renderProps()}catch(_){}}},
  click:c=>{c.m={V:'R',R:'A',A:'V'}[c.m||'V'];logE(`${c.tag}: chave em ${{V:'V (tensão)',R:'Ω (resistência)',A:'A (corrente)'}[c.m]}`,'a');save();try{renderProps()}catch(_){}},T:[[-40,60],[0,60],[40,60]],N:['COM','VΩ','A'],B:[-56,-60,112,124],
- draw:c=>{const r=SIM()?mmRead(c):'',m=c.m||'V';return bodyBox(-52,-56,104,100,'')+R(-44,-48,88,30,'',' rx="3" style="fill:#0d1b14"')+`<text x="40" y="-27" class="lv" style="fill:#7cf2a0;text-anchor:end;font-size:13px">${esc(r||'— — —')}</text>`+
+ draw:c=>{const r=SIM()?mmRead(c):'',m=c.m||'V';return bodyBox(-52,-56,104,100,'')+R(-44,-48,88,30,'',' rx="3" style="fill:#0d1b14"')+`<text x="40" y="-27" class="scr lv" style="fill:#7cf2a0;text-anchor:end;font-size:13px">${esc(r||'— — —')}</text>`+
   TT(-30,-6,m==='V'?'● V':'○ V',c)+TT(0,-6,m==='R'?'● Ω':'○ Ω',c)+TT(30,-6,m==='A'?'● A':'○ A',c)+C(-40,26,6,'box')+C(0,26,6,m!=='A'?'en':'box')+C(40,26,6,m==='A'?'en':'box')+L(-40,32,-40,60)+L(0,32,0,60)+L(40,32,40,60)+TT(-40,14,'COM',c)+TT(0,14,'VΩ',c)+TT(40,14,'A',c)},
  an:(c,x)=>{const m=c.m||'V';if(m==='A'){x.r(c,2,0,.01);x.r(c,1,0,1e7)}else if(m==='R')x.bat(c,1,0,1,1000);else x.r(c,1,0,1e7)},val:c=>({V:'V',A:'A',R:'Ω'})[c.m||'V'],
  say:c=>{const r=mmRead(c);return r?['m',`${c.tag} marca ${r}`]:null}},
 psub:{n:'Fonte de bancada',own:'G',act:1,click:c=>{const d=DEV(c);d.off=!d.off;logE(`${c.tag}: fonte ${d.off?'desligada':'ligada'}`,'a')},hitClick:c=>{DEFS.psub.click(c)},def:{V:12,Ilim:1},F:[['V','Tensão (V)','eng','V',LV],['Ilim','Limite de corrente (A)','eng','A',LV]],T:[[-20,60],[20,60]],N:['+','−'],B:[-60,-50,120,114],
  draw:c=>{const o=SIM()&&rt.A&&rt.A.m[c.id],d=DEV(c),cc=d.cc;return bodyBox(-56,-46,112,90)+R(-48,-38,96,24,'',' rx="3" style="fill:#0d1b14"')+R(-48,-10,96,22,'',' rx="3" style="fill:#0d1b14"')+
-  `<text x="40" y="-21" class="lv" style="fill:#7cf2a0;text-anchor:end">${o?fmtE(Math.abs(VD(c,0,1)),'V'):fmtE(+c.V,'V')}</text><text x="40" y="5" class="lv" style="fill:${cc?'#ff8a3d':'#7cf2a0'};text-anchor:end">${o?fmtE(o.i,'A'):fmtE(+c.Ilim,'A')}</text>`+
+  `<text x="40" y="-21" class="scr lv" style="fill:#7cf2a0;text-anchor:end">${o?fmtE(Math.abs(VD(c,0,1)),'V'):fmtE(+c.V,'V')}</text><text x="40" y="5" class="scr lv" style="fill:${cc?'#ff8a3d':'#7cf2a0'};text-anchor:end">${o?fmtE(o.i,'A'):fmtE(+c.Ilim,'A')}</text>`+
   TT(-40,32,cc?'CC':'CV',c)+L(-20,40,-20,60)+L(20,40,20,60)+C(-20,32,5,'',' style="fill:#d7263d;stroke:none"')+C(20,32,5,'fillink')},
  an:(c,x)=>{const d=rt?DEV(c):{};if(d.off){x.r(c,0,1,1e9);return}const v=d.v!=null?d.v:+c.V||0;x.bat(c,0,1,v,.01)},
  psAdj:(c,A)=>{if(!A||!A.m[c.id]||DEV(c).off)return false;const d=DEV(c),I=A.m[c.id].i,L0=+c.Ilim||1,V0=+c.V||0;let v=d.v!=null?d.v:V0,nv=v;
@@ -152,7 +152,7 @@ psub:{n:'Fonte de bancada',own:'G',act:1,click:c=>{const d=DEV(c);d.off=!d.off;l
 fgen:{n:'Gerador de função',own:'G',def:{w:'sq',f:1,Vpp:5,off:2.5},F:[['w','Forma de onda','sel',[['sin','Senoidal'],['sq','Quadrada'],['tri','Triangular'],['saw','Dente de serra']]],['f','Frequência (Hz)','eng','Hz',LV],['Vpp','Amplitude pico a pico (V)','eng','V',LV],['off','Nível CC (offset, V)','eng','V',LV]],
  T:[[-20,60],[20,60]],N:['+','COM'],B:[-62,-50,124,114],
  draw:c=>{const w=c.w||'sq',wave={sin:'M-36,-9q6,-12 12,0t12,0t12,0t12,0',sq:'M-36,-9v-8h12v16h12v-16h12v16h12v-8',tri:'M-36,-9l6,-8l12,16l12,-16l12,16l6,-8',saw:'M-36,-1l16,-16v16l16,-16v16l16,-16v16'}[w];
-  return bodyBox(-58,-46,116,90)+R(-48,-38,96,40,'',' rx="3" style="fill:#0d1b14"')+P(wave,''," style=\"stroke:#f2b705\"")+`<text x="44" y="-28" class="tn6" style="fill:#7cf2a0;text-anchor:end">${fmtE(+c.f,'Hz')} · ${fmtE(+c.Vpp,'V')}pp</text>`+
+  return bodyBox(-58,-46,116,90)+R(-48,-38,96,40,'',' rx="3" style="fill:#0d1b14"')+P(wave,''," style=\"stroke:#f2b705\"")+`<text x="44" y="-28" class="scr tn6" style="fill:#7cf2a0;text-anchor:end">${fmtE(+c.f,'Hz')} · ${fmtE(+c.Vpp,'V')}pp</text>`+
   L(-20,40,-20,60)+L(20,40,20,60)+C(-20,30,5,'',' style="fill:#d7263d;stroke:none"')+C(20,30,5,'fillink')+TT(-31,33,'+',c)+TT(35,33,'COM',c)},
  an:(c,x)=>x.bat(c,0,1,fgenV(c),50),val:c=>`${fmtE(+c.f,'Hz')}`},
 /* ---------- controle de potência ---------- */

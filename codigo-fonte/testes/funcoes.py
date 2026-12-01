@@ -289,6 +289,15 @@ S.wires.push({id:'w1',a:{c:bt.id,t:0},b:{c:r1.id,t:0}},{id:'w2',a:{c:r1.id,t:1},
 mm.pra=`p:${r2.id}:1`;mm.prb=`p:${r2.id}:0`;commit();startSim();await sl(200);const v=mmRead(mm);simPress(mm.id);await sl(100);const m1=mm.m;stopSim();
 S.comps=S.comps.filter(c=>c!==bt);S.wires=[];mm.m='R';mm.pra=`p:${r1.id}:0`;mm.prb=`p:${r1.id}:1`;commit();startSim();await sl(200);const r=mmRead(mm);stopSim();return[v,m1,r]})()""")
     ok('multímetro: pontas medem V e Ω e a chave muda durante a simulação',r==['6 V','R','1 kΩ'],r)
+    r=pg.evaluate(r"""(async()=>{const sl=ms=>new Promise(q=>setTimeout(q,ms));const N=(t,p,x,y)=>{const c=placeComp(makeComp(t,p||{},''),x,y,0);S.comps.push(c);return c};let wn=0;const W=(a,ta,b,tb)=>S.wires.push({id:'jw'+(++wn),a:{c:a.id,t:ta},b:{c:b.id,t:tb}});
+S={comps:[],wires:[],seq:1,nopb:true};const ard=N('plc',{m:'ard'},0,0),j=N('joy',{},400,0),d=N('joyd',{},800,0);ard.code='void setup(){Serial.begin(9600);pinMode(2,INPUT_PULLUP);pinMode(3,INPUT_PULLUP);} void loop(){Serial.print(analogRead(A0));Serial.print(" ");Serial.print(digitalRead(2));Serial.print(" ");Serial.println(digitalRead(3));delay(50);}';
+W(j,0,ard,1);W(j,1,ard,0);W(j,2,ard,14);W(j,4,ard,2);W(d,0,ard,1);W(d,4,ard,3);commit();startSim();await sl(500);const L=()=>{const s=Object.values(rt.mcu)[0].ser.trim().split('\n');return s[s.length-1]};const a=L();
+DEV(j).jx=1;DEV(j).sw=true;DEV(d).jx=1;solve();await sl(400);const b=L();stopSim();return[a,b]})()""")
+    ok('joysticks: eixo analógico (centro ~512, máximo 1023), botão SW e microchave do fliperama',r[0].split()[1:]==['1','1'] and 490<int(r[0].split()[0])<530 and r[1].split()==['1023','0','0'],r)
+    r=pg.evaluate(r"""(async()=>{const sl=ms=>new Promise(q=>setTimeout(q,ms));const N=(t,p,x,y)=>{const c=placeComp(makeComp(t,p||{},''),x,y,0);S.comps.push(c);return c};let wn=0;const W=(a,ta,b,tb)=>S.wires.push({id:'lw'+(++wn),a:{c:a.id,t:ta},b:{c:b.id,t:tb}});
+S={comps:[],wires:[],seq:1,nopb:true};const ard=N('plc',{m:'ard'},0,0),l=N('lcdi2c',{look:'2004',cor:'azul'},500,0);ard.code='#include <LiquidCrystal_I2C.h>\nLiquidCrystal_I2C a(0x27,20,4);void setup(){a.init();a.setCursor(0,3);a.print("Linha 4 do 20x4 ok!!");}void loop(){}';
+W(l,0,ard,1);W(l,1,ard,0);W(l,2,ard,18);W(l,3,ard,19);commit();startSim();await sl(500);const L=DEV(l).lines;stopSim();return[L.length,L[3]]})()""")
+    ok('LCD 20×4 (I2C): 4 linhas de 20 letras',r==[4,'Linha 4 do 20x4 ok!!'],r)
     ok('nenhum erro de JavaScript',not erros,erros)
     b.close()
 print('\nFALHAS:',len(falhas));sys.exit(1 if falhas else 0)

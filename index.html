@@ -3651,13 +3651,13 @@ mmeter:{n:'Multímetro',own:'MM',act:1,def:{m:'V'},F:[['m','Função','sel',[['V
  /* durante a simulação, clicar no multímetro gira a chave: V → Ω → A */
  hitClick:(c,x)=>{const k={2001:'A',2002:'V',2003:'R'}[x];if(!k){DEFS.mmeter.click(c);return}if(c.m!==k){c.m=k;logE(`${c.tag}: chave em ${{V:'V (tensão)',R:'Ω (resistência)',A:'A (corrente)'}[k]}`,'a');save();try{renderProps()}catch(_){}}},
  click:c=>{c.m={V:'R',R:'A',A:'V'}[c.m||'V'];logE(`${c.tag}: chave em ${{V:'V (tensão)',R:'Ω (resistência)',A:'A (corrente)'}[c.m]}`,'a');save();try{renderProps()}catch(_){}},T:[[-40,60],[0,60],[40,60]],N:['COM','VΩ','A'],B:[-56,-60,112,124],
- draw:c=>{const r=SIM()?mmRead(c):'',m=c.m||'V';return bodyBox(-52,-56,104,100,'')+R(-44,-48,88,30,'',' rx="3" style="fill:#0d1b14"')+`<text x="40" y="-27" class="lv" style="fill:#7cf2a0;text-anchor:end;font-size:13px">${esc(r||'— — —')}</text>`+
+ draw:c=>{const r=SIM()?mmRead(c):'',m=c.m||'V';return bodyBox(-52,-56,104,100,'')+R(-44,-48,88,30,'',' rx="3" style="fill:#0d1b14"')+`<text x="40" y="-27" class="scr lv" style="fill:#7cf2a0;text-anchor:end;font-size:13px">${esc(r||'— — —')}</text>`+
   TT(-30,-6,m==='V'?'● V':'○ V',c)+TT(0,-6,m==='R'?'● Ω':'○ Ω',c)+TT(30,-6,m==='A'?'● A':'○ A',c)+C(-40,26,6,'box')+C(0,26,6,m!=='A'?'en':'box')+C(40,26,6,m==='A'?'en':'box')+L(-40,32,-40,60)+L(0,32,0,60)+L(40,32,40,60)+TT(-40,14,'COM',c)+TT(0,14,'VΩ',c)+TT(40,14,'A',c)},
  an:(c,x)=>{const m=c.m||'V';if(m==='A'){x.r(c,2,0,.01);x.r(c,1,0,1e7)}else if(m==='R')x.bat(c,1,0,1,1000);else x.r(c,1,0,1e7)},val:c=>({V:'V',A:'A',R:'Ω'})[c.m||'V'],
  say:c=>{const r=mmRead(c);return r?['m',`${c.tag} marca ${r}`]:null}},
 psub:{n:'Fonte de bancada',own:'G',act:1,click:c=>{const d=DEV(c);d.off=!d.off;logE(`${c.tag}: fonte ${d.off?'desligada':'ligada'}`,'a')},hitClick:c=>{DEFS.psub.click(c)},def:{V:12,Ilim:1},F:[['V','Tensão (V)','eng','V',LV],['Ilim','Limite de corrente (A)','eng','A',LV]],T:[[-20,60],[20,60]],N:['+','−'],B:[-60,-50,120,114],
  draw:c=>{const o=SIM()&&rt.A&&rt.A.m[c.id],d=DEV(c),cc=d.cc;return bodyBox(-56,-46,112,90)+R(-48,-38,96,24,'',' rx="3" style="fill:#0d1b14"')+R(-48,-10,96,22,'',' rx="3" style="fill:#0d1b14"')+
-  `<text x="40" y="-21" class="lv" style="fill:#7cf2a0;text-anchor:end">${o?fmtE(Math.abs(VD(c,0,1)),'V'):fmtE(+c.V,'V')}</text><text x="40" y="5" class="lv" style="fill:${cc?'#ff8a3d':'#7cf2a0'};text-anchor:end">${o?fmtE(o.i,'A'):fmtE(+c.Ilim,'A')}</text>`+
+  `<text x="40" y="-21" class="scr lv" style="fill:#7cf2a0;text-anchor:end">${o?fmtE(Math.abs(VD(c,0,1)),'V'):fmtE(+c.V,'V')}</text><text x="40" y="5" class="scr lv" style="fill:${cc?'#ff8a3d':'#7cf2a0'};text-anchor:end">${o?fmtE(o.i,'A'):fmtE(+c.Ilim,'A')}</text>`+
   TT(-40,32,cc?'CC':'CV',c)+L(-20,40,-20,60)+L(20,40,20,60)+C(-20,32,5,'',' style="fill:#d7263d;stroke:none"')+C(20,32,5,'fillink')},
  an:(c,x)=>{const d=rt?DEV(c):{};if(d.off){x.r(c,0,1,1e9);return}const v=d.v!=null?d.v:+c.V||0;x.bat(c,0,1,v,.01)},
  psAdj:(c,A)=>{if(!A||!A.m[c.id]||DEV(c).off)return false;const d=DEV(c),I=A.m[c.id].i,L0=+c.Ilim||1,V0=+c.V||0;let v=d.v!=null?d.v:V0,nv=v;
@@ -3666,7 +3666,7 @@ psub:{n:'Fonte de bancada',own:'G',act:1,click:c=>{const d=DEV(c);d.off=!d.off;l
 fgen:{n:'Gerador de função',own:'G',def:{w:'sq',f:1,Vpp:5,off:2.5},F:[['w','Forma de onda','sel',[['sin','Senoidal'],['sq','Quadrada'],['tri','Triangular'],['saw','Dente de serra']]],['f','Frequência (Hz)','eng','Hz',LV],['Vpp','Amplitude pico a pico (V)','eng','V',LV],['off','Nível CC (offset, V)','eng','V',LV]],
  T:[[-20,60],[20,60]],N:['+','COM'],B:[-62,-50,124,114],
  draw:c=>{const w=c.w||'sq',wave={sin:'M-36,-9q6,-12 12,0t12,0t12,0t12,0',sq:'M-36,-9v-8h12v16h12v-16h12v16h12v-8',tri:'M-36,-9l6,-8l12,16l12,-16l12,16l6,-8',saw:'M-36,-1l16,-16v16l16,-16v16l16,-16v16'}[w];
-  return bodyBox(-58,-46,116,90)+R(-48,-38,96,40,'',' rx="3" style="fill:#0d1b14"')+P(wave,''," style=\"stroke:#f2b705\"")+`<text x="44" y="-28" class="tn6" style="fill:#7cf2a0;text-anchor:end">${fmtE(+c.f,'Hz')} · ${fmtE(+c.Vpp,'V')}pp</text>`+
+  return bodyBox(-58,-46,116,90)+R(-48,-38,96,40,'',' rx="3" style="fill:#0d1b14"')+P(wave,''," style=\"stroke:#f2b705\"")+`<text x="44" y="-28" class="scr tn6" style="fill:#7cf2a0;text-anchor:end">${fmtE(+c.f,'Hz')} · ${fmtE(+c.Vpp,'V')}pp</text>`+
   L(-20,40,-20,60)+L(20,40,20,60)+C(-20,30,5,'',' style="fill:#d7263d;stroke:none"')+C(20,30,5,'fillink')+TT(-31,33,'+',c)+TT(35,33,'COM',c)},
  an:(c,x)=>x.bat(c,0,1,fgenV(c),50),val:c=>`${fmtE(+c.f,'Hz')}`},
 /* ---------- controle de potência ---------- */
@@ -3973,9 +3973,9 @@ function mcuRuntime(c,prog,M){let API=null;const S0=rt.mcu[c.id],G={},cfg=M;let 
   Adafruit_Microbit_Matrix:()=>{const o={begin:()=>{},clear:()=>{mx(new Array(25).fill(0))},fillScreen:v=>mx(new Array(25).fill(v?1:0)),drawPixel:(x,y,v)=>{const d=DEV(c);d.mx=d.mx||new Array(25).fill(0);if(x>=0&&x<5&&y>=0&&y<5)d.mx[y*5+x]=v?1:0;S0.dirty=1},
    print:function*(x){const s=String(fmtV(x));for(const ch of s){mx(FONT5(ch));yield sp(.4)}if(s.length>1)mx(new Array(25).fill(0))},show:b=>{if(Array.isArray(b)){const m=[];for(let y=0;y<5;y++)for(let x=0;x<5;x++)m.push((b[y]>>(4-x))&1);mx(m)}},scrollText:function*(s){yield*o.print(s)}};const mx=a=>{DEV(c).mx=a;S0.dirty=1};return o}};
  function lcdObj(find){const o={cols:16,rows:2,lines:['',''],cur:[0,0],on:true,curs:false,bl:true,
-  sync:()=>{for(const d of find()){const z=DEV(d);z.lines=o.lines.map(l=>l.padEnd(16,' ').slice(0,16));z.cur=o.cur.slice();z.cursor=o.curs;z.on=o.on;z.bl=o.bl}S0.dirty=1},
-  begin:(cc=16,r=2)=>{o.cols=cc;o.rows=r;o.clear()},init:()=>o.clear(),clear:()=>{o.lines=['                ','                '];o.cur=[0,0];o.sync()},home:()=>{o.cur=[0,0];o.sync()},
-  setCursor:(x,y)=>{o.cur=[Math.max(0,Math.min(39,x)),Math.max(0,Math.min(1,y))];o.sync()},write:ch=>o.print(typeof ch==='number'?String.fromCharCode(ch):String(ch)),
+  sync:()=>{for(const d of find()){const z=DEV(d);const W=d.look==='2004'?20:16,Hh=d.look==='2004'?4:2;z.lines=Array.from({length:Hh},(_,i)=>(o.lines[i]||'').padEnd(W,' ').slice(0,W));z.cur=o.cur.slice();z.cursor=o.curs;z.on=o.on;z.bl=o.bl}S0.dirty=1},
+  begin:(cc=16,r=2)=>{o.cols=cc;o.rows=r;o.clear()},init:()=>o.clear(),clear:()=>{o.lines=['','','',''];o.cur=[0,0];o.sync()},home:()=>{o.cur=[0,0];o.sync()},
+  setCursor:(x,y)=>{o.cur=[Math.max(0,Math.min(39,x)),Math.max(0,Math.min(3,y))];o.sync()},write:ch=>o.print(typeof ch==='number'?String.fromCharCode(ch):String(ch)),
   print:(x,f)=>{const s=fmtV(x,f);for(const ch of s){const[cx,cy]=o.cur;const L=(o.lines[cy]||'').padEnd(40,' ');o.lines[cy]=(L.slice(0,cx)+ch+L.slice(cx+1)).replace(/\s+$/,'');o.cur=[cx+1,cy]}o.sync();return s.length},
   cursor:()=>{o.curs=true;o.sync()},noCursor:()=>{o.curs=false;o.sync()},blink:()=>{o.curs=true;o.sync()},noBlink:()=>{},display:()=>{o.on=true;o.sync()},noDisplay:()=>{o.on=false;o.sync()},
   backlight:()=>{o.bl=true;o.sync()},noBacklight:()=>{o.bl=false;o.sync()},scrollDisplayLeft:()=>{o.lines=o.lines.map(l=>l.slice(1));o.sync()},scrollDisplayRight:()=>{o.lines=o.lines.map(l=>' '+l);o.sync()},
@@ -4853,6 +4853,8 @@ const bC=(x,y,r,f,ex='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"${ex}
 const bP=(d,f,ex='')=>`<path d="${d}" fill="${f}"${ex}/>`;
 const bT=(x,y,s,sz,f,ex='')=>`<text x="${x}" y="${y}" font-size="${sz}" fill="${f}"${ex}>${esc(s)}</text>`;
 const bTc=(x,y,s,sz,f,ex='')=>bT(x,y,s,sz,f,` text-anchor="middle"${ex}`);
+/* texto de telinha (LCD, mostradores, osciloscópio): mesma fonte monoespaçada em negrito em todas */
+const bTm=(x,y,s,sz,f,ex='')=>bT(x,y,s,sz,f,` font-family="'IBM Plex Mono',ui-monospace,monospace" font-weight="700"${ex}`);
 const bLeg=(x1,y1,x2,y2,w=1.7,col='#a8afb7')=>`<path d="M${x1},${y1}L${x2},${y2}" stroke="${col}" stroke-width="${w}" stroke-linecap="round" fill="none"/>`;
 const bWire=(d,col,w=2)=>`<path d="${d}" stroke="${col[0]==='#'?pbShadeCol(col,-.35):'rgba(0,0,0,.35)'}" stroke-width="${w+.9}" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="${d}" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;
 const bShade=()=>'';
@@ -5013,12 +5015,12 @@ const PKGS={
  /* multímetro (desenho original): durante a simulação, clique em V, Ω ou A (ou no seletor) para trocar a escala */
  mmeter:c=>({pins:[[0,0],[3,0],[6,0]],sock:1,box:[-18,-156,78,9],art:c=>{const r=SIM()?mmRead(c):'',m=c.m||'V',ang={V:-40,R:0,A:40}[m]||0,lb=(x,y,t,k)=>`<g class="pbhit" data-hx="${{A:2001,V:2002,R:2003}[k]}" data-hy="0"><circle cx="${x}" cy="${y-2}" r="7" fill="transparent"/>${bTc(x,y,t,m===k?7:6,m===k?'#ffd34d':'#9aa0a6',' pointer-events="none"')}</g>`;
   return bR(-16,-154,92,162,'#f0b429',' rx="9"')+bR(-10,-148,80,150,'#33363b',' rx="6"')+bR(-4,-142,68,30,'#b9d3a8',' rx="2"')+
-  `<text x="60" y="-121" font-size="13" font-family="'IBM Plex Mono',monospace" text-anchor="end" fill="#1d2a15">${esc(r||'0.000')}</text>`+`<g class="pbhit" data-hx="2000" data-hy="0">${bC(30,-76,20,'#1d1d1d')}<g transform="rotate(${ang} 30 -76)">${bR(28,-96,4,16,'#e9ecef',' rx="1.5"')}</g></g>`+lb(10,-100,'V','V')+lb(30,-104,'Ω','R')+lb(50,-100,'A','A')+
+  `<text x="60" y="-121" font-size="13" font-family="'IBM Plex Mono',ui-monospace,monospace" font-weight="700" text-anchor="end" fill="#1d2a15">${esc(r||'0.000')}</text>`+`<g class="pbhit" data-hx="2000" data-hy="0">${bC(30,-76,20,'#1d1d1d')}<g transform="rotate(${ang} 30 -76)">${bR(28,-96,4,16,'#e9ecef',' rx="1.5"')}</g></g>`+lb(10,-100,'V','V')+lb(30,-104,'Ω','R')+lb(50,-100,'A','A')+
   [[0,'#111','COM',1],[30,'#c62828','VΩ',m!=='A'],[60,'#c62828','A',m==='A']].map(([x,k,t,u])=>bC(x,0,5.5,k,bStk(u?'#ffd34d':'#999',u?1.6:1.2))+bC(x,0,2,'#000')+bTc(x,-10,t,5,u?'#fff':'#9aa0a6')).join('')}}),
  /* fonte de bancada no estilo do Tinkercad: dois mostradores, botões com escala, lâmpadas CV/CC, chave ON e bornes */
  psub:c=>({pins:[[0,0],[3,0]],sock:1,box:[-66,-108,176,16],art:c=>{const o=SIM()&&rt.A&&rt.A.m[c.id],d=DEV(c),on=SIM(),v=o?Math.abs(VD(c,0,1)):+c.V,i=o?o.i:0,
    kn=(x,y,f)=>{let t='';for(let k=0;k<36;k++){const a=k*10*Math.PI/180;t+=`<line x1="${(x+Math.cos(a)*12.2).toFixed(1)}" y1="${(y+Math.sin(a)*12.2).toFixed(1)}" x2="${(x+Math.cos(a)*14).toFixed(1)}" y2="${(y+Math.sin(a)*14).toFixed(1)}" stroke="#555" stroke-width=".7"/>`}const a=(135+270*Math.max(0,Math.min(1,f)))*Math.PI/180;return bC(x,y,14,'#e9ebed',bStk('#9aa0a6',.8))+t+bC(x,y,11,'#f4f5f6')+bC(x+Math.cos(a)*7.5,y+Math.sin(a)*7.5,1.6,'#333')},
-   lcd=(y,txt)=>bR(-60,y,86,32,'#4d4d4d',' rx="2"')+bR(-56,y+4,78,24,'#dfe9ee')+`<text x="-50" y="${y+23}" font-size="15" font-weight="700" font-family="Arial,sans-serif" fill="#3a3a3a">${esc(txt)}</text>`;
+   lcd=(y,txt)=>bR(-60,y,86,32,'#4d4d4d',' rx="2"')+bR(-56,y+4,78,24,'#dfe9ee')+`<text x="-50" y="${y+23}" font-size="14" font-family="'IBM Plex Mono',ui-monospace,monospace" font-weight="700" fill="#3a3a3a">${esc(txt)}</text>`;
    return bR(-64,-106,172,118,'#dcdfe2',' rx="4"')+bR(-64,-106,172,118,'none',bStk('#b9bec3',.8)+' rx="4"')+lcd(-98,on&&!d.off?pbFmt(v,'V'):'')+lcd(-58,on&&!d.off?pbFmt(Math.abs(i),'A'):'')+
     `<g class="pbknob" data-k="V" data-max="30">${kn(52,-82,(+c.V||0)/30)}</g><g class="pbknob" data-k="Ilim" data-max="5">${kn(52,-42,(+c.Ilim||0)/5)}</g>`+bTc(37,-64,'0',4,'#555')+bTc(70,-64,'30 V',4,'#555')+bTc(37,-24,'0',4,'#555')+bTc(70,-24,'5 A',4,'#555')+
     bC(76,-100,2.2,on&&!d.off&&!d.cc?'#2ecc40':'#c9cdd1')+bT(80,-98.5,'CV',4,'#555')+bC(76,-60,2.2,on&&!d.off&&d.cc?'#2ecc40':'#c9cdd1')+bT(80,-58.5,'CC',4,'#555')+
@@ -5032,7 +5034,7 @@ const PKGS={
    const kn=(x,y,l,f,attrs)=>{const a=(135+270*Math.max(0,Math.min(1,f)))*Math.PI/180;return`<g class="pbknob" ${attrs}>${bC(x,y,10,'#3c4248',bStk('#1c1f22',1))+bC(x,y,7.5,'#555c63')+bC(x+Math.cos(a)*5.5,y+Math.sin(a)*5.5,1.5,'#e9ecef')}</g>`+bTc(x,y+16,l,4.6,'#c4cad0')};
    const WV=['sin','sq','tri','saw'];
    return bR(-64,-106,172,118,'#2b3036',' rx="4"')+bR(-58,-100,104,50,'#141a17',' rx="2"')+bR(-55,-97,98,44,'#0b1a12')+bP(wave,'none',` stroke="#6cf09a" stroke-width="1.6"${on?'':' opacity=".55"'}`)+
-    bT(-52,-57,`${fmtE(+c.f,'Hz')}  ${fmtE(+c.Vpp,'V')}pp  ${+c.off?fmtE(+c.off,'V')+' CC':''}`,5.5,'#6cf09a')+bTc(80,-93,tr('GERADOR'),5,'#c4cad0',' font-weight="700"')+bTc(80,-86,tr('DE FUNÇÃO'),5,'#c4cad0',' font-weight="700"')+
+    bTm(-52,-57,`${fmtE(+c.f,'Hz')}  ${fmtE(+c.Vpp,'V')}pp  ${+c.off?fmtE(+c.off,'V')+' CC':''}`,5.5,'#6cf09a')+bTc(80,-93,tr('GERADOR'),5,'#c4cad0',' font-weight="700"')+bTc(80,-86,tr('DE FUNÇÃO'),5,'#c4cad0',' font-weight="700"')+
     kn(66,-68,tr('Forma'),(WV.indexOf(w)+.5)/4,'data-k="w" data-max="1" data-opts="sin,sq,tri,saw"')+kn(94,-68,'Hz',pbKf(c.f,.1,10000,1),'data-k="f" data-min="0.1" data-max="10000" data-log="1"')+
     kn(-30,-35,'Vpp',pbKf(c.Vpp,0,20),'data-k="Vpp" data-min="0" data-max="20" data-step="0.1"')+kn(2,-35,tr('Nível CC'),pbKf(c.off,-10,10),'data-k="off" data-min="-10" data-max="10" data-step="0.1"')+
     bR(-64,-14,172,26,'#23272c')+bC(0,0,6,'#c62828',bStk('#7a1414',1))+bC(0,0,2.2,'#3a0a0a')+bC(30,0,6,'#111',bStk('#000',1))+bC(30,0,2.2,'#000')+bTc(0,-9,'+',6,'#ddd')+bTc(30,-9,'COM',4.6,'#ddd')+bC(-52,0,3,on?'#2ecc40':'#41474d')+bT(-46,2,'ON',4.5,'#c4cad0')}}),
@@ -5040,7 +5042,7 @@ const PKGS={
   const hs=[0,1].map(ch=>SIM()&&rt.wv&&rt.wv[c.id+':'+ch]),t1=SIM()?rt.simT:0,t0=t1-(+S.sp||1)*(typeof simK==='function'&&simK()>1?4:20);let mx=-Infinity,mn=Infinity;hs.forEach(h=>h&&h.forEach(([t,v])=>{if(t>=t0){mx=Math.max(mx,v);mn=Math.min(mn,v)}}));
   if(!(mx>mn)){mx=(isFinite(mx)?mx:0)+1;mn=(isFinite(mn)?mn:0)-1}const pad=(mx-mn)*.1;mx+=pad;mn-=pad;const tr2=(h,col)=>{if(!h||h.length<2)return'';const q=h.filter(([t])=>t>=t0);if(q.length<2)return'';const tt=Math.max(1e-9,t1-Math.max(t0,q[0][0]));return`<polyline fill="none" stroke="${col}" stroke-width="1.3" stroke-linejoin="round" points="${q.map(([t,v])=>`${(-14+98*(t-Math.max(t0,q[0][0]))/tt).toFixed(1)},${(-48-66*(v-mn)/(mx-mn)).toFixed(1)}`).join(' ')}"/>`};
   const tw=tr2(hs[0],'#f2d13a')+tr2(hs[1],'#46c3ff');
-  return s+bT(-10,-106,`CH1 ${fmtE(v1,'V')}`,6,'#f2d13a')+bT(-10,-96,`CH2 ${fmtE(v2,'V')}`,6,'#46c3ff')+(tw||bR(-14,-81-Math.max(-30,Math.min(30,v1*3)),98,1.2,'#f2d13a')+bR(-14,-81-Math.max(-30,Math.min(30,v2*3)),98,1.2,'#46c3ff'))+
+  return s+bTm(-10,-106,`CH1 ${fmtE(v1,'V')}`,6,'#f2d13a')+bTm(-10,-96,`CH2 ${fmtE(v2,'V')}`,6,'#46c3ff')+(tw||bR(-14,-81-Math.max(-30,Math.min(30,v1*3)),98,1.2,'#f2d13a')+bR(-14,-81-Math.max(-30,Math.min(30,v2*3)),98,1.2,'#46c3ff'))+
    [[0,'#f2d13a','1+'],[20,'#222','1−'],[50,'#46c3ff','2+'],[70,'#222','2−']].map(([x,k,t])=>bC(x,0,5,k,bStk('#999',1.2))+bTc(x,-10,t,5,'#ddd')).join('')}}),
  /* voltímetro e amperímetro de painel: moldura preta, mostrador com o valor e a unidade, bornes vermelho e preto */
  vm:c=>({pins:[[0,0],[3,0]],sock:1,box:[-24,-74,78,14],art:c=>pbMeter(pbOnS()?fmtE(VD(c,0,1),'V'):'','V')}),
@@ -6486,6 +6488,184 @@ const _rp=renderProps;renderProps=function(){_rp();try{slim()}catch(e){console.e
 Object.assign(I18N_EXACT,{'Mais opções':'More options','Programa ST':'ST program','Código C++':'C++ code'});
 renderAll();
 }
+
+/* ================= joysticks =================
+   joy  = módulo KY-023 (2 eixos analógicos + botão SW): GND, +5V, VRx, VRy, SW
+   joym = mini thumbstick (estilo PSP, 2 eixos, sem botão): VCC, X, Y, GND
+   joyd = joystick de fliperama (digital, 4 microchaves): COM, CIMA, BAIXO, ESQ, DIR
+   Durante a simulação, arraste a alavanca (no esquema ou na protoboard); ao soltar ela volta ao centro.
+   No KY-023, clicar sem arrastar aperta o botão SW (vai para o GND). VRx/VRy = potenciômetros de 10 kΩ. */
+{
+const JT=new Set(['joy','joym','joyd']),cl=v=>Math.max(-1,Math.min(1,v));
+const jpos=c=>{const d=rt?DEV(c):{};return[d.jx!=null?d.jx:cl((+c.jx||0)/100),d.jy!=null?d.jy:cl((+c.jy||0)/100)]};
+const JF=[['jx','Posição X (%) — −100 esquerda, +100 direita','num',null,LV],['jy','Posição Y (%) — −100 baixo, +100 cima','num',null,LV]];
+/* eixo analógico: tensão do cursor = GND + (VCC−GND)·(0,5 + pos/2), com a resistência de saída de um potenciômetro de 10 kΩ */
+const axis=(X,c,pin,gnd,vcc,p,lab)=>{const v=X.vdc(vcc)-X.vdc(gnd);if(v<.5)return;const f=.5+p/2;X.push(pin,`${c.tag}.${lab}`,X.vdc(gnd)+v*f,Math.max(50,1e4*f*(1-f)),gnd)};
+const knob=(c,cx,cy,R,r,cls)=>{const[x,y]=jpos(c);return C(cx+x*R,cy-y*R,r,cls)};
+Object.assign(DEFS,{
+joy:{n:'Joystick analógico KY-023',own:'S',act:1,def:{jx:0,jy:0},F:JF,T:[[-40,60],[-20,60],[0,60],[20,60],[40,60]],N:['GND','+5V','VRx','VRy','SW'],B:[-56,-50,112,110],
+ draw:c=>{const sw=SIM()&&DEV(c).sw;return PINS(c,[[-40,60,'GND'],[-20,60,'+5V'],[0,60,'VRx'],[20,60,'VRy'],[40,60,'SW']])+bodyBox(-50,-44,100,92)+C(0,-4,30,'box')+P('M-26,-4H26M0,-30V22','dash')+knob(c,0,-4,16,12,sw?'en':'fillink')+TT(-40,-34,'X',c)+TT(40,-34,'Y',c)},
+ an:(c,x)=>x.r(c,1,0,5000),
+ der:(c,X)=>{const[x,y]=jpos(c);axis(X,c,2,0,1,x,'x');axis(X,c,3,0,1,y,'y')},
+ cond:c=>rt&&DEV(c).sw?[[4,0]]:[],click:()=>{},
+ say:c=>{const[x,y]=jpos(c),d=DEV(c);return d.sw?['on',`${c.tag}: botão SW apertado`]:(Math.abs(x)>.05||Math.abs(y)>.05)?['on',`${c.tag} em X ${Math.round(x*100)}%, Y ${Math.round(y*100)}%`]:null}},
+joym:{n:'Mini joystick (thumbstick)',own:'S',act:1,def:{jx:0,jy:0},F:JF,T:[[-40,60],[-20,60],[0,60],[20,60]],N:['VCC','X','Y','GND'],B:[-56,-40,92,100],
+ draw:c=>PINS(c,[[-40,60,'VCC'],[-20,60,'X'],[0,60,'Y'],[20,60,'GND']])+bodyBox(-48,-34,76,82)+C(-10,0,22,'box')+P('M-28,0H8M-10,-18V18','dash')+knob(c,-10,0,11,9,'fillink'),
+ an:(c,x)=>x.r(c,0,3,5000),
+ der:(c,X)=>{const[x,y]=jpos(c);axis(X,c,1,3,0,x,'x');axis(X,c,2,3,0,y,'y')},click:()=>{},
+ say:c=>{const[x,y]=jpos(c);return(Math.abs(x)>.05||Math.abs(y)>.05)?['on',`${c.tag} em X ${Math.round(x*100)}%, Y ${Math.round(y*100)}%`]:null}},
+joyd:{n:'Joystick de fliperama (4 direções)',own:'S',act:1,def:{jx:0,jy:0},F:JF,T:[[-40,60],[-20,60],[0,60],[20,60],[40,60]],N:['COM','CIMA','BAIXO','ESQ','DIR'],B:[-56,-50,112,110],
+ draw:c=>{const[x,y]=jpos(c),dir=jdir(x,y);return PINS(c,[[-40,60,'COM'],[-20,60,'CIMA'],[0,60,'BAIXO'],[20,60,'ESQ'],[40,60,'DIR']])+bodyBox(-50,-44,100,92)+
+  P('M0,-40l-5,7h10zM0,32l-5,-7h10zM-40,-4l7,-5v10zM40,-4l-7,-5v10z','',' style="stroke:none;fill:var(--muted)"')+
+  [[1,0,-34],[2,0,26],[3,-34,-4],[4,34,-4]].map(([i,px,py])=>dir.includes(i)?C(px,py,4,'en'):'').join('')+L(0,-4,x*18,-4-y*18,'thick')+knob(c,0,-4,18,10,'fillink')},
+ cond:c=>{const[x,y]=jpos(c);return jdir(x,y).map(i=>[0,i])},click:()=>{},
+ say:c=>{const[x,y]=jpos(c),n=jdir(x,y).map(i=>['','cima','baixo','esquerda','direita'][i]);return n.length?['on',`${c.tag}: ${n.join(' + ')}`]:null}}
+});
+/* microchaves do fliperama: cada eixo fecha a chave daquele lado quando passa de 50% */
+function jdir(x,y){const o=[];if(y>.5)o.push(1);if(y<-.5)o.push(2);if(x<-.5)o.push(3);if(x>.5)o.push(4);return o}
+
+/* ---------- arrastar a alavanca (esquema e protoboard) ---------- */
+let JD=null;
+const setJ=(c,x,y)=>{const d=DEV(c),m=Math.hypot(x,y);if(m>1){x/=m;y/=m}d.jx=+x.toFixed(3);d.jy=+y.toFixed(3);solve();refresh(true);if(typeof pbOn==='function'&&pbOn())pbRender()};
+function jStart(e,c,local,center,R){e.stopImmediatePropagation();e.preventDefault();JD={c,center,R,local,x0:e.clientX,y0:e.clientY,moved:false};
+ if(c.type==='joy'&&Math.hypot(local(e)[0]-center[0],local(e)[1]-center[1])<R*.45){JD.sw=true}}
+addEventListener('pointermove',e=>{if(!JD)return;if(!JD.moved&&Math.hypot(e.clientX-JD.x0,e.clientY-JD.y0)<4)return;JD.moved=true;const p=JD.local(e);setJ(JD.c,cl((p[0]-JD.center[0])/JD.R),cl(-(p[1]-JD.center[1])/JD.R))},true);
+addEventListener('pointerup',()=>{if(!JD)return;const j=JD;JD=null;const d=DEV(j.c);
+ if(!j.moved&&j.sw){d.sw=false;solve();refresh(true);if(pbOn())pbRender();return}
+ d.jx=null;d.jy=null;solve();refresh(true);if(typeof pbOn==='function'&&pbOn())pbRender()},true);
+/* esquema */
+document.getElementById('cv').addEventListener('pointerdown',e=>{if(mode!=='sim'||e.button!==0)return;const g=e.target.closest&&e.target.closest('.comp');if(!g)return;const c=byId(g.dataset.id);if(!c||!JT.has(c.type))return;
+ const loc=ev=>{const p=toWorld(ev),s=typeof SCL==='function'?SCL(c):1;return rot([(p.x-c.x)/s,(p.y-c.y)/s],-(c.r||0))};
+ const ctr=c.type==='joym'?[-10,0]:[0,-4],R=c.type==='joym'?18:24;jStart(e,c,loc,ctr,R);
+ if(JD&&JD.sw){DEV(c).sw=true;logE(`${c.tag}: botão SW apertado`,'a');solve();refresh(true)}},true);
+/* protoboard */
+{const pv=document.getElementById('pbv');if(pv)pv.addEventListener('pointerdown',e=>{if(mode!=='sim'||e.button!==0)return;const k=e.target.closest&&e.target.closest('.pbjoy');if(!k)return;const c=byId(k.dataset.id);if(!c)return;
+ const loc=ev=>{const p=pbWorld(ev),q=pbRotP([p.x-c.pbx,p.y-c.pby],-(c.pbr||0));return Array.isArray(q)?q:[q.x,q.y]};
+ jStart(e,c,loc,[+k.dataset.cx,+k.dataset.cy],+k.dataset.r);
+ if(JD&&JD.sw){DEV(c).sw=true;logE(`${c.tag}: botão SW apertado`,'a');solve();refresh(true);pbRender()}},true)}
+
+/* ---------- peças na protoboard ---------- */
+const pin=(x,t,col)=>bTc(x,-11,t,t.length>2?3:3.6,col||'#fff');
+/* gradientes de cada peça (id próprio para não misturar entre peças) */
+const gd=(id,kind,stops,ex='')=>`<${kind}Gradient id="${id}"${ex}>${stops.map(([o,c,a])=>`<stop offset="${o}" stop-color="${c}"${a!=null?` stop-opacity="${a}"`:''}/>`).join('')}</${kind}Gradient>`;
+/* chapéu de borracha visto de cima: sombra deslocada pela inclinação, aba externa, anéis de pega e centro côncavo */
+function capTop(id,cx,cy,bx,by,R,base,hi){let s=bC(cx+(cx-bx)*.35+1.5,cy+(cy-by)*.35+2.5,R*1.02,'rgba(0,0,0,.45)',' filter="url(#'+id+'b)"');
+ s+=bC(cx,cy,R,`url(#${id}r)`,' stroke="#000" stroke-width=".7"')+bC(cx,cy,R*.86,'none',` stroke="${hi}" stroke-opacity=".18" stroke-width="1"`);
+ for(let k=0;k<12;k++){const a=k*Math.PI/6;s+=`<line x1="${(cx+Math.cos(a)*R*.68).toFixed(1)}" y1="${(cy+Math.sin(a)*R*.68).toFixed(1)}" x2="${(cx+Math.cos(a)*R*.84).toFixed(1)}" y2="${(cy+Math.sin(a)*R*.84).toFixed(1)}" stroke="${hi}" stroke-opacity=".14" stroke-width="1.6" stroke-linecap="round"/>`}
+ return s+bC(cx,cy,R*.58,`url(#${id}c)`)+bC(cx-R*.22,cy-R*.24,R*.2,'#fff',' opacity=".09"')}
+Object.assign(PKGS,{
+ /* KY-023: placa preta com serigrafia, dois potenciômetros nas laterais, armação branca do gimbal e chapéu de borracha preto */
+ joy:c=>({pins:pbRow(5),box:[-12,-92,64,1],art:c=>{const[x,y]=jpos(c),sw=SIM()&&DEV(c).sw,cx=20+x*7,cy=-50-y*7,id='jy'+c.id;
+  const defs=`<defs>${gd(id+'r','radial',[[0,sw?'#4a4a4a':'#3a3a3a'],[.7,'#1a1a1a'],[1,'#050505']],' cx=".38" cy=".34" r=".75"')+gd(id+'c','radial',[[0,'#0c0c0c'],[.8,'#202020'],[1,'#2e2e2e']],' cx=".55" cy=".6"')+gd(id+'p','linear',[[0,'#26292c'],[1,'#0f1112']],' x1="0" y1="0" x2="0" y2="1"')+gd(id+'w','linear',[[0,'#fbfbfb'],[1,'#d9dcdf']],' x1="0" y1="0" x2="1" y2="1"')}<filter id="${id}b" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter></defs>`;
+  return defs+rng(5).map(i=>bLeg(i*10,-9,i*10,0,1.9,'#c9a227')).join('')+bR(-3,-13,46,6,'#111',' rx="1"')+
+   bR(-10,-90,60,80,`url(#${id}p)`,' rx="3.5"')+bR(-10,-90,60,80,'none',' rx="3.5" stroke="#000" stroke-width=".8"')+
+   [[-4,-84],[44,-84],[-4,-36],[44,-36]].map(([a,b])=>bC(a,b,3.2,'#c9a227')+bC(a,b,1.8,'#0d0d0d')).join('')+
+   /* potenciômetros (X embaixo, Y à direita) */
+   bR(8,-26,24,8,'#1c1d1f',' rx="1"')+bR(11,-24,18,4,'#2b2d30')+bR(43,-70,6,24,'#1c1d1f',' rx="1"')+bR(44,-67,4,18,'#2b2d30')+
+   /* armação branca do gimbal */
+   bR(0,-78,40,40,`url(#${id}w)`,' rx="3"')+bR(0,-78,40,40,'none',' rx="3" stroke="#a9adb1" stroke-width=".7"')+bR(-1.5,-62,3,8,'#c7cbcf')+bR(38.5,-62,3,8,'#c7cbcf')+
+   bC(20,-58,18.5,'#1a1a1a')+bC(20,-58,16,'#2a2a2a')+
+   `<g class="pbjoy" data-id="${c.id}" data-cx="20" data-cy="-58" data-r="7">${capTop(id,cx,cy,20,-58,13.5,'#1a1a1a','#ffffff')}</g>`+
+   bT(-6,-28,'X',4,'#c9ced3',' font-weight="700"')+bT(44,-74,'Y',4,'#c9ced3',' font-weight="700"')+bC(45,-31,1.6,SIM()&&PWR(c,1,0,3)?'#ff3030':'#4a1515')+
+   ['GND','+5V','VRx','VRy','SW'].map((t,i)=>bTc(i*10,-15.5,t,3,'#e9ecef',' font-weight="600"')).join('')}}),
+ /* mini thumbstick: carcaça metálica escovada, anel escuro e chapéu cinza texturizado */
+ joym:c=>({pins:pbRow(4),box:[-10,-60,50,1],art:c=>{const[x,y]=jpos(c),cx=15+x*6,cy=-34-y*6,id='jm'+c.id;
+  const defs=`<defs>${gd(id+'r','radial',[[0,'#8a9097'],[.65,'#5b6168'],[1,'#33373b']],' cx=".38" cy=".34" r=".75"')+gd(id+'c','radial',[[0,'#4a4f55'],[1,'#6b7178']],' cx=".55" cy=".6"')+gd(id+'m','linear',[[0,'#e4e7ea'],[.45,'#b9bfc5'],[.55,'#cfd4d8'],[1,'#9aa1a8']],' x1="0" y1="0" x2="1" y2="1"')}<filter id="${id}b" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.6"/></filter></defs>`;
+  return defs+rng(4).map(i=>bLeg(i*10,-9,i*10,0,1.7,'#c9a227')).join('')+bR(-8,-58,46,48,`url(#${id}m)`,' rx="3"')+bR(-8,-58,46,48,'none',' rx="3" stroke="#7d848b" stroke-width=".8"')+
+   [[-4,-54],[34,-54],[-4,-20],[34,-20]].map(([a,b])=>bC(a,b,1.6,'#7d848b')).join('')+bC(15,-34,17,'#24272a')+bC(15,-34,14.5,'#3a3e42')+
+   `<g class="pbjoy" data-id="${c.id}" data-cx="15" data-cy="-34" data-r="6">${capTop(id,cx,cy,15,-34,11,'#5b6168','#ffffff')}</g>`+
+   ['VCC','X','Y','GND'].map((t,i)=>bTc(i*10,-12,t,3.2,'#2b2f33',' font-weight="700"')).join('')}}),
+ /* fliperama: chapa preta com parafusos, guarda-pó, haste cromada e bola vermelha brilhante; luzinhas mostram as microchaves fechadas */
+ joyd:c=>({pins:pbRow(5),box:[-14,-104,68,1],art:c=>{const[x,y]=jpos(c),cx=20+x*13,cy=-56-y*13,dir=SIM()?jdir(x,y):[],id='jd'+c.id;
+  const defs=`<defs>${gd(id+'r','radial',[[0,'#ff8a80'],[.35,'#e53935'],[.8,'#b71c1c'],[1,'#7f0000']],' cx=".35" cy=".3" r=".75"')+gd(id+'p','linear',[[0,'#2b2e31'],[1,'#121314']],' x1="0" y1="0" x2="0" y2="1"')+gd(id+'d','radial',[[0,'#2a2a2a'],[.7,'#151515'],[1,'#050505']])+gd(id+'s','linear',[[0,'#f1f3f5'],[.5,'#9aa0a6'],[1,'#e9ecef']],' x1="0" y1="0" x2="1" y2="0"')}<filter id="${id}b" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.4"/></filter></defs>`;
+  const ang=Math.atan2(cy+56,cx-20),len=Math.hypot(cx-20,cy+56);
+  return defs+rng(5).map(i=>bLeg(i*10,-9,i*10,0,1.9,'#c9a227')).join('')+bR(-12,-102,64,92,`url(#${id}p)`,' rx="5"')+bR(-12,-102,64,92,'none',' rx="5" stroke="#000" stroke-width=".8"')+
+   [[-6,-96],[46,-96],[-6,-24],[46,-24]].map(([a,b])=>bC(a,b,3,'#8a9096')+`<line x1="${a-1.8}" y1="${b}" x2="${a+1.8}" y2="${b}" stroke="#3a3e42" stroke-width=".9"/>`).join('')+
+   bC(20,-56,22,`url(#${id}d)`)+bC(20,-56,22,'none',' stroke="#2e2e2e" stroke-width="1"')+bC(20,-56,8,'#0a0a0a')+
+   [[20,-82,1],[20,-30,2],[-6,-56,3],[46,-56,4]].map(([a,b,i])=>bC(a,b,2.4,dir.includes(i)?'#39ff6a':'#20321f',dir.includes(i)?' style="filter:drop-shadow(0 0 3px #39ff6a)"':'')).join('')+
+   `<g class="pbjoy" data-id="${c.id}" data-cx="20" data-cy="-56" data-r="13">`+(len>.5?`<rect x="20" y="-58" width="${len.toFixed(1)}" height="4" rx="2" fill="url(#${id}s)" transform="rotate(${(ang*180/Math.PI).toFixed(1)} 20 -56)"/>`:'')+
+   bC(cx+3,cy+4,11,'rgba(0,0,0,.5)',` filter="url(#${id}b)"`)+bC(cx,cy,11,`url(#${id}r)`,' stroke="#5a0000" stroke-width=".6"')+`<ellipse cx="${(cx-3.5).toFixed(1)}" cy="${(cy-4).toFixed(1)}" rx="4" ry="2.6" fill="#fff" opacity=".55" transform="rotate(-30 ${(cx-3.5).toFixed(1)} ${(cy-4).toFixed(1)})"/></g>`+
+   ['COM','↑','↓','←','→'].map((t,i)=>bTc(i*10,-12,t,t.length>2?3:4.2,i?'#ffd34d':'#e9ecef',' font-weight="700"')).join('')}})
+});
+{const st=document.createElement('style');st.textContent='body.sim #pbv .pbjoy{cursor:grab}body.sim #pbv .pbjoy:active{cursor:grabbing}';document.head.appendChild(st)}
+
+/* ---------- paleta, protoboard, ajuda e tradução ---------- */
+{const C0=PAL.find(p=>p[0].startsWith('21.'));if(C0){let i=C0[1].findIndex(x=>x[1]==='renc');if(i<0)i=C0[1].length-1;C0[1].splice(i+1,0,['Joystick analógico KY-023','joy',{}],['Mini joystick (thumbstick)','joym',{}],['Joystick de fliperama (4 direções)','joyd',{}])}}
+{const G=PBCAT.find(x=>x[0]==='Sensores e entradas');if(G)G[1].push('joy','joym','joyd')}
+HELP.push(['Joystick (analógico e de fliperama)','joystick analógico ky-023 thumbstick alavanca vrx vry sw fliperama arcade direções','joy joym joyd',
+ 'Durante a simulação, arraste a alavanca: ela volta ao centro quando você solta. No KY-023 e no mini joystick, VRx e VRy dão uma tensão entre 0 e VCC (metade no centro); leia com analogRead (0 a 1023). No KY-023, clicar no centro sem arrastar aperta o botão SW, que liga ao GND (use INPUT_PULLUP). O joystick de fliperama tem 4 microchaves: CIMA, BAIXO, ESQ e DIR fecham com o COM quando a alavanca vai para aquele lado (nas diagonais, duas fecham). Também dá para fixar a posição pelos campos X e Y do painel.',
+ 'int x = analogRead(A0); // 0 a 1023, centro ~512\nint y = analogRead(A1);\nbool sw = digitalRead(2) == LOW;']);
+Object.assign(I18N_EXACT,{'Joystick analógico KY-023':'Analog joystick KY-023','Mini joystick (thumbstick)':'Mini joystick (thumbstick)','Joystick de fliperama (4 direções)':'Arcade joystick (4-way)',
+ 'Posição X (%) — −100 esquerda, +100 direita':'X position (%) — −100 left, +100 right','Posição Y (%) — −100 baixo, +100 cima':'Y position (%) — −100 down, +100 up','Joystick (analógico e de fliperama)':'Joystick (analog and arcade)'});
+PKC.clear&&PKC.clear();renderPalette();renderAll();
+}
+
+/* ================= displays LCD caprichados (16×2 e 20×4, verde / azul / âmbar) =================
+   Os dois LCDs (comum e I2C) ganham tamanho e cor. O tamanho fica em c.look ('1602' ou '2004').
+   Na protoboard: placa verde, furos dourados, moldura metálica, vidro com brilho do backlight,
+   células 5×8 pontilhadas e letras na cor do modelo. No esquema: 2 ou 4 linhas. */
+{
+const LCOLS={verde:{on:['#c8f07c','#9fd86a'],off:['#7d9a45','#5d7530'],ink:'#1d3a0c',cell:'rgba(20,60,0,.09)'},azul:{on:['#4f8dff','#2459d6'],off:['#1d3566','#142449'],ink:'#eaf2ff',cell:'rgba(255,255,255,.07)'},
+ ambar:{on:['#ffd65a','#f2a900'],off:['#8c6a12','#5e470c'],ink:'#2a1a00',cell:'rgba(60,30,0,.09)'}};
+const dims=c=>c.look==='2004'?[20,4]:[16,2];
+for(const t of['lcd','lcdi2c']){const d=DEFS[t];d.def={...(d.def||{}),look:'1602',cor:'verde'};
+ d.F=[['look','Tamanho','sel',[['1602','16×2 (2 linhas de 16)'],['2004','20×4 (4 linhas de 20)']]],['cor','Cor da tela','sel',[['verde','Verde (letras escuras)'],['azul','Azul (letras brancas)'],['ambar','Âmbar (letras escuras)']]],...(d.F||[]).filter(f=>f[0]!=='look'&&f[0]!=='cor')];
+ d.n=t==='lcd'?'Display LCD':'Display LCD (I2C)'}
+
+/* ---------- esquema ---------- */
+const _body=LCDBODY;
+LCDBODY=function(c,i2c){const[W,Hh]=dims(c),k=LCOLS[c.cor]||LCOLS.verde,d=DEV(c),pw=!SIM()||PWR(c,1,0,3.5),bl=SIM()&&pw&&(i2c?d.bl!==false:(rt.ads&&rt.ads[c.id+':bl']));
+ const sx=i2c?-140:-160,sw=i2c?300:320,sy=Hh===4?-78:-70,sh=Hh===4?112:70,cw=sw/W,ch=sh/Hh,bg=bl?k.on[1]:k.off[1];
+ let s=bodyBox(-176,-86,352,140)+R(sx,sy,sw,sh,'',` rx="4" style="fill:${bg}"`);const lines=SIM()&&pw&&d.on!==false?(d.lines||[]):[];
+ for(let r=0;r<Hh;r++)for(let q=0;q<W;q++){const x=sx+6+q*(sw-12)/W,y=sy+3+r*ch,w=(sw-12)/W-2,h=ch-6,t=(lines[r]||'')[q]||' ';s+=R(x,y,w,h,'',`style="fill:${k.cell};stroke:none"`);
+  if(t!==' ')s+=`<text x="${x+w/2}" y="${y+h*.78}" style="font:700 ${(h*.78).toFixed(1)}px 'IBM Plex Mono',monospace;text-anchor:middle;fill:${bl?k.ink:'rgba(0,0,0,.35)'}">${esc(t)}</text>`;
+  if(SIM()&&d.cursor&&d.cur&&d.cur[0]===q&&d.cur[1]===r)s+=R(x,y+h-3,w,2.5,'',`style="fill:${k.ink};stroke:none"`)}
+ return s};
+
+/* ---------- protoboard ---------- */
+const g=(id,kind,st,ex='')=>`<${kind}Gradient id="${id}"${ex}>${st.map(([o,c,a])=>`<stop offset="${o}" stop-color="${c}"${a!=null?` stop-opacity="${a}"`:''}/>`).join('')}</${kind}Gradient>`;
+/* tamanho da placa: células na proporção real 5×8 (altura ≈ 1,7 × largura) */
+function lcdSz(c){const[W,Hh]=dims(c),PW=W===20?236:192,cw=(PW-42)/W,gh=Hh*cw*1.7+8;return[PW,Math.round(gh+50)]}
+function lcdArt(c,i2c){const[W,Hh]=dims(c),k=LCOLS[c.cor]||LCOLS.verde,d=DEV(c),pw=!SIM()||PWR(c,1,0,3.5),bl=SIM()&&pw&&(i2c?d.bl!==false:(rt.ads&&rt.ads[c.id+':bl'])),lines=SIM()&&pw&&d.on!==false?(d.lines||[]):[];
+ const[PW,PH]=lcdSz(c),x0=i2c?-12-PW:-21,y0=-10-PH,id='lc'+c.id;
+ const bx=x0+10,by=y0+12,bw=PW-20,bh=PH-34,gx=bx+7,gy=by+8,gw=bw-14,gh=bh-16;
+ const cw=(gw-8)/W,chh=(gh-8)/Hh,fx=gx+4,fy=gy+4;
+ const defs=`<defs>${g(id+'p','linear',[[0,'#2f8a4e'],[1,'#1b5e33']],' x1="0" y1="0" x2="0" y2="1"')+g(id+'b','linear',[[0,'#3b3f44'],[.5,'#202326'],[1,'#34383c']],' x1="0" y1="0" x2="0" y2="1"')+
+  g(id+'g','radial',bl?[[0,k.on[0]],[1,k.on[1]]]:[[0,k.off[0]],[1,k.off[1]]],' cx=".5" cy=".45" r=".8"')+g(id+'s','linear',[[0,'#fff',bl?.22:.12],[.45,'#fff',0]],' x1="0" y1="0" x2="0" y2="1"')+
+  `<pattern id="${id}d" width="${(cw/6).toFixed(3)}" height="${(chh/9).toFixed(3)}" patternUnits="userSpaceOnUse" x="${fx}" y="${fy}"><rect width="${(cw/6*.72).toFixed(3)}" height="${(chh/9*.72).toFixed(3)}" fill="${k.cell}"/></pattern>`}</defs>`;
+ let s=defs;
+ /* pinos */
+ if(i2c)s+=rng(4).map(i=>bLeg(i*10,-9,i*10,0,1.9,'#c9a227')).join('')+bR(-6,-12-0,42,10,'#151515',' rx="1"')+bR(-8,-40,46,26,'#1d1d1d',' rx="2"')+bR(-4,-36,14,10,'#2d6cdf',' rx="1"')+bC(3,-31,3,'#e9ecef')+bR(16,-34,18,6,'#111')+rng(4).map(i=>bTc(i*10,-16,['GND','VCC','SDA','SCL'][i],3.1,'#e9ecef',' font-weight="600"')).join('');
+ else s+=rng(16).map(i=>bLeg(i*10,-9,i*10,0,1.7,'#c9a227')).join('');
+ /* placa */
+ s+=bR(x0,y0,PW,PH,`url(#${id}p)`,' rx="3"')+bR(x0,y0,PW,PH,'none',' rx="3" stroke="#0f3a1e" stroke-width=".8"')+
+  [[x0+6,y0+6],[x0+PW-6,y0+6],[x0+6,y0+PH-6],[x0+PW-6,y0+PH-6]].map(([a,b])=>bC(a,b,4,'#d4af37')+bC(a,b,2.3,'#0d2b16')).join('');
+ if(!i2c)s+=rng(16).map(i=>bC(i*10,y0+PH-6,2.2,'#d4af37')+bC(i*10,y0+PH-6,1.1,'#0d2b16')+bTc(i*10,y0+PH-11,['VSS','VDD','V0','RS','RW','E','D0','D1','D2','D3','D4','D5','D6','D7','A','K'][i],3,'#e8f5ea',' font-weight="600"')).join('');
+ /* moldura metálica e vidro */
+ s+=bR(bx,by,bw,bh,`url(#${id}b)`,' rx="2.5"')+bR(bx+1,by+1,bw-2,1,'rgba(255,255,255,.25)')+bR(bx+bw-8,by+bh/2-10,5,20,'#555b61',' rx="1"')+
+  bR(gx,gy,gw,gh,`url(#${id}g)`,' rx="1.5"')+bR(gx,gy,gw,gh,`url(#${id}d)`)+(bl?bR(gx,gy,gw,gh,'none',` rx="1.5" style="filter:drop-shadow(0 0 6px ${k.on[1]})" stroke="${k.on[0]}" stroke-opacity=".5"`):'')+
+  bR(gx,gy,gw,gh,'none',' rx="1.5" stroke="rgba(0,0,0,.55)" stroke-width="1.2"');
+ /* letras */
+ for(let r=0;r<Hh;r++)for(let q=0;q<W;q++){const t=(lines[r]||'')[q];if(t&&t!==' ')s+=`<text x="${(fx+q*cw+cw/2).toFixed(1)}" y="${(fy+r*chh+chh*.8).toFixed(1)}" font-size="${(chh*.8).toFixed(1)}" font-weight="700" font-family="'IBM Plex Mono',ui-monospace,monospace" text-anchor="middle" fill="${bl?k.ink:'rgba(0,0,0,.45)'}">${esc(t)}</text>`;
+  if(SIM()&&d.cursor&&d.cur&&d.cur[0]===q&&d.cur[1]===r)s+=bR(fx+q*cw+1,fy+r*chh+chh-2.4,cw-2,1.6,k.ink)}
+ return s+bR(gx,gy,gw,gh*.45,`url(#${id}s)`,' rx="1.5"')}
+Object.assign(PKGS,{
+ lcd:c=>{const[PW,PH]=lcdSz(c);return{pins:pbRow(16),box:[-22,-12-PH,-21+PW+1,1],art:c=>lcdArt(c,false)}},
+ lcdi2c:c=>{const[PW,PH]=lcdSz(c);return{pins:pbRow(4),box:[-13-PW,-12-PH,40,1],art:c=>lcdArt(c,true)}}
+});
+/* paleta: tamanhos e cores prontos */
+{const C0=PAL.find(p=>p[1].some(x=>x[1]==='lcd'));if(C0){const it=C0[1],i=it.findIndex(x=>x[1]==='lcdi2c');
+ for(const x of it){if(x[1]==='lcd'&&x[0]==='LCD 16×2'){x[0]='LCD 16×2';x[2]={look:'1602',cor:'verde'}}if(x[1]==='lcdi2c'&&x[0]==='LCD 16×2 (I2C)')x[2]={look:'1602',cor:'verde'}}
+ it.splice(i+1,0,['LCD 16×2 azul (I2C)','lcdi2c',{look:'1602',cor:'azul'}],['LCD 20×4 (I2C)','lcdi2c',{look:'2004',cor:'verde'}],['LCD 20×4 azul (I2C)','lcdi2c',{look:'2004',cor:'azul'}],['LCD 20×4','lcd',{look:'2004',cor:'verde'}],['LCD 16×2 âmbar','lcd',{look:'1602',cor:'ambar'}])}}
+HELP.push(['Display LCD 16×2 e 20×4','lcd display 16x2 20x4 2004 1602 hd44780 i2c liquidcrystal azul verde backlight','lcd lcdi2c',
+ 'O LCD mostra 2 linhas de 16 letras (16×2) ou 4 linhas de 20 (20×4); escolha o tamanho e a cor (verde, azul ou âmbar) no painel. O comum usa RS, E e D4–D7 (LiquidCrystal) e o backlight em A/K; o I2C usa só SDA e SCL (LiquidCrystal_I2C, endereço 0x27). No 20×4, use lcd.begin(20,4) ou LiquidCrystal_I2C lcd(0x27,20,4) e setCursor(coluna, linha) com linha de 0 a 3.',
+ 'LiquidCrystal_I2C lcd(0x27, 20, 4);\nvoid setup(){ lcd.init(); lcd.backlight();\n  lcd.setCursor(0,0); lcd.print("Linha 1");\n  lcd.setCursor(0,3); lcd.print("Linha 4"); }']);
+Object.assign(I18N_EXACT,{'Display LCD':'LCD display','Display LCD (I2C)':'LCD display (I2C)','Tamanho':'Size','16×2 (2 linhas de 16)':'16×2 (2 lines of 16)','20×4 (4 linhas de 20)':'20×4 (4 lines of 20)','Cor da tela':'Screen color',
+ 'Verde (letras escuras)':'Green (dark text)','Azul (letras brancas)':'Blue (white text)','Âmbar (letras escuras)':'Amber (dark text)','LCD 16×2 azul (I2C)':'LCD 16×2 blue (I2C)','LCD 20×4 (I2C)':'LCD 20×4 (I2C)','LCD 20×4 azul (I2C)':'LCD 20×4 blue (I2C)','LCD 20×4':'LCD 20×4','LCD 16×2 âmbar':'LCD 16×2 amber','Display LCD 16×2 e 20×4':'LCD display 16×2 and 20×4'});
+PKC.clear&&PKC.clear();renderPalette();renderAll();
+}
+/* mesma fonte em todas as telinhas do esquema (multímetro, fonte, gerador) */
+{const st=document.createElement('style');st.textContent="#world text.scr{font-family:'IBM Plex Mono',ui-monospace,monospace;font-weight:700}";document.head.appendChild(st)}
 
 </script>
 </body>

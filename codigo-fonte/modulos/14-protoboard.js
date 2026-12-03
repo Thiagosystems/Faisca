@@ -26,6 +26,8 @@ const bTm=(x,y,s,sz,f,ex='')=>bT(x,y,s,sz,f,` font-family="'IBM Plex Mono',ui-mo
 const bLeg=(x1,y1,x2,y2,w=1.7,col='#a8afb7')=>`<path d="M${x1},${y1}L${x2},${y2}" stroke="${col}" stroke-width="${w}" stroke-linecap="round" fill="none"/>`;
 const bWire=(d,col,w=2)=>`<path d="${d}" stroke="${col[0]==='#'?pbShadeCol(col,-.35):'rgba(0,0,0,.35)'}" stroke-width="${w+.9}" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="${d}" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;
 const bShade=()=>'';
+/* nomes dos pinos impressos na placa, logo acima de cada perna */
+const bPinL=(names,y,col='#fff',sz=3)=>names.map((n,i)=>bTc(i*10,y,n,sz,col,' font-weight="600"')).join('');
 const bStk=(c,w=.8)=>` stroke="${c}" stroke-width="${w}"`;
 const pbOnS=()=>SIM()&&!!rt.A;
 function pbShadeCol(hex,k){const n=parseInt(hex.slice(1),16),r=(n>>16)&255,g=(n>>8)&255,b=n&255,f=v=>Math.max(0,Math.min(255,Math.round(k<0?v*(1+k):v+(255-v)*k)));return`rgb(${f(r)},${f(g)},${f(b)})`}
@@ -127,10 +129,16 @@ const PKGS={
  vibm:c=>({pins:[[0,0],[1,0]],box:[-10,-50,20,1],art:c=>{const on=pbOnS()&&Math.abs(VD(c,0,1))>.4*(+c.Vn||3);return bWire('M0,0C0,-12 2,-20 3,-28','#d32f2f',1.6)+bWire('M10,0C10,-12 8,-20 7,-28','#2a2a2a',1.6)+`<g class="${on?'pbvib':''}">${bC(5,-38,12,'#c6ccd2',bStk('#8b939b',.8))}${bC(5,-38,12,'url(#pbHi)')}${bC(5,-38,4,'#9aa2aa')}</g>`}}),
  bat:c=>{const lk=c.look||(+c.V<=3.3&&+c.V>=2.5?'coin':'');
   if(lk==='coin')return{pins:[[0,0],[1,0]],box:[-22,-66,32,1],art:c=>bWire('M0,0C0,-14 -2,-22 -4,-30','#d32f2f',1.6)+bWire('M10,0C10,-14 8,-22 6,-30','#2a2a2a',1.6)+bR(-20,-64,30,34,'#222',' rx="4"')+bC(-5,-47,13,'#c9ced3',bStk('#8b939b',.8))+bC(-5,-47,13,'url(#pbHi)')+bTc(-5,-46,'CR2032',4.4,'#444')+bTc(-5,-40,`${fmtE(+c.V,'V')}`,4.4,'#444')};
+  /* pilha AA (1,5 V) num suporte preto: contato no polo + (esquerda), mola no polo − (direita) */
+  if(lk==='aa'||(!lk&&+c.V>0&&+c.V<=1.6))return{pins:[[0,0],[1,0]],box:[-52,-62,108,1],art:c=>bR(-50,-60,104,30,'#1e1e1e',' rx="2"')+bR(-46,-56,96,22,'#111',' rx="1.5"')+
+   bR(-45,-49,3,8,'#c3c8cc')+bP('M47,-52l-3,2l3,2l-3,2l3,2l-3,2l3,2l-3,2','none',bStk('#c3c8cc',1))+
+   bR(-36,-55,80,20,'#2f6fc4',' rx="2"')+bR(-36,-55,16,20,'#c58b2a',' rx="2"')+bR(-41,-49,5,8,'#c3c8cc',' rx="1"')+bR(-36,-55,80,2.4,'rgba(255,255,255,.18)')+
+   bTc(12,-42.4,'AA  1,5 V',7,'#fff',' font-weight="700"')+bTc(-28,-41.6,'+',9,'#3a2a0a',' font-weight="700"')+bTc(38,-42,'−',8,'#fff')+
+   bWire('M-50,-45C-60,-45 -6,-20 0,0','#d32f2f',1.5)+bWire('M54,-45C62,-45 14,-20 10,0','#2a2a2a',1.5)};
   if(lk==='potato'||lk==='lemon'){const pot=lk==='potato';return{pins:[[0,0],[1,0]],box:[-40,-86,50,1],art:c=>bP(pot?'M-34,-50C-40,-74 -10,-86 8,-76C26,-66 22,-40 4,-36C-12,-32 -30,-34 -34,-50Z':'M-36,-58C-36,-76 -12,-84 4,-78C18,-73 24,-64 22,-54C20,-42 6,-36 -10,-37C-26,-38 -36,-46 -36,-58Z',pot?'#c49a5c':'#f4d23a',bStk(pot?'#8f6a35':'#c9a520',1))+
    (pot?bC(-20,-62,2,'#8f6a35')+bC(0,-52,1.6,'#8f6a35'):bC(22,-56,3,'#c9a520'))+bR(-22,-90,4,26,'#d7843a')+bR(-2,-90,4,26,'#a9b0b8')+bWire('M-20,-88C-20,-60 0,-30 0,0','#d32f2f',1.6)+bWire('M0,-88C4,-60 10,-30 10,0','#2a2a2a',1.6)}}
-  return{pins:[[0,0],[1,0]],box:[-42,-82,112,1],art:c=>bR(2,-78,42,52,'#d08a4f',' rx="2"')+bR(40,-78,70,52,'#333',' rx="3"')+bR(40,-78,6,52,'#333')+
-   `<text x="80" y="-52" font-size="19" fill="#fff" text-anchor="middle" transform="rotate(90 80 -52)" font-weight="600">${esc(fmtE(+c.V,'V').replace(' ',''))}</text>`+
+  return{pins:[[0,0],[1,0]],box:[-42,-82,112,1],art:c=>bR(2,-78,42,52,'#d08a4f',' rx="2"')+bR(40,-78,70,52,'#2e2e2e',' rx="3"')+bR(40,-78,6,52,'#2e2e2e')+bShade(2,-78,108,52,3)+bR(44,-78,2,52,'rgba(0,0,0,.25)')+
+   `<text x="77" y="-45" font-size="${fmtE(+c.V,'V').replace(' ','').length>3?16:19}" fill="#fff" text-anchor="middle" font-weight="700">${esc(fmtE(+c.V,'V').replace(' ',''))}</text>`+
    bR(-14,-75,6,16,'#9d9d9d',' rx="1"')+bR(-8,-73,10,12,'#c8c8c8',' rx="1"')+bR(-14,-45,8,16,'#8a8a8a',' rx="1"')+bR(-6,-43,8,12,'#c8c8c8',' rx="1"')+bC(10,-67,4.6,'none',bStk('#9a5b26',.8))+bR(7.4,-67.5,5.2,1,'#9a5b26')+bC(10,-37,4.6,'none',bStk('#9a5b26',.8))+bR(7.4,-37.5,5.2,1,'#9a5b26')+bR(9.5,-40,1,5.2,'#9a5b26')+
    bR(-22,-80,8,56,'#2b2b2b',' rx="1"')+bWire('M-22,-37C-36,-37 -8,-10 0,0','#d32f2f',1.5)+bWire('M-22,-67C-42,-67 4,-14 10,0','#2a2a2a',1.5)}},
  solar:c=>({pins:[[0,0],[1,0]],box:[-32,-80,42,1],art:c=>{let s=bWire('M0,0C0,-10 -2,-18 -4,-26','#d32f2f',1.6)+bWire('M10,0C10,-10 8,-18 6,-26','#2a2a2a',1.6)+bR(-30,-78,70,50,'#c9ced3',' rx="2"')+bR(-27,-75,64,44,'#1c3c7a');for(let i=1;i<4;i++)s+=bR(-27+i*16,-75,.8,44,'#8aa4d6');for(let j=1;j<3;j++)s+=bR(-27,-75+j*14.6,64,.8,'#8aa4d6');return s+bShade(-27,-75,64,44,1)}}),
@@ -154,21 +162,29 @@ const PKGS={
  seg7:c=>({pins:[...pbRow(5,0),...pbRow(5,6)],box:[-6,-2,46,62],art:c=>{const A=pbOnS()&&!rt.burnt[c.id]?rt.A:null,on=i=>A&&(c.ca?-1:1)*(A.vdc(K(c.id,i))-A.vdc(K(c.id,2)))>1.6,col=pbLedCol(c),bits=[3,4,8,6,5,1,0,9].reduce((b,i,k)=>b|(on(i)?1<<k:0),0);
   return bR(-5,2,50,56,'#262626',' rx="1.5"')+bShade(-5,2,50,56,1.5)+pbSeg(8,10,18,38,bits,col,'#3b3b3b')}}),
  gas:c=>({pins:[...pbRow(3,0),...pbRow(3,3)],box:[-12,-6,32,36],art:c=>bC(10,15,21,'#8a5a2b')+bC(10,15,16,'#b8bec4',bStk('#8b939b',.8))+bP('M-2,7L22,23M-2,23L22,7M10,-1V31M-6,15H26','none',' stroke="#8b939b" stroke-width=".7"')+bC(10,15,16,'url(#pbHi)')+(+c.gas>0?bC(10,15,6,'#ff7a1a',' opacity=".6" filter="url(#pbBl)"'):'')}),
- pir:c=>({pins:pbRow(3),box:[-12,-48,32,1],art:c=>{const on=SIM()&&(DEV(c).t||0)>0;return bLeg(0,-6,0,0)+bLeg(10,-6,10,0)+bLeg(20,-6,20,0)+bR(-11,-46,42,40,'#1c6e3a',' rx="2"')+bC(10,-28,16,'#f4f4f0',bStk('#c8c8c0',.8))+bP('M-6,-28H26M10,-44V-12M-1,-40L21,-16M21,-40L-1,-16','none',' stroke="#dcdcd4" stroke-width=".8"')+bC(10,-28,16,'url(#pbHi)')+bC(26,-10,2,on?'#ff3b3b':'#5a1d1d',on?' style="filter:drop-shadow(0 0 2px #ff3b3b)"':'')}}),
+ pir:c=>({pins:pbRow(3),box:[-12,-48,32,1],art:c=>{const on=SIM()&&(DEV(c).t||0)>0;return bLeg(0,-6,0,0)+bLeg(10,-6,10,0)+bLeg(20,-6,20,0)+bR(-11,-46,42,40,'#1c6e3a',' rx="2"')+bC(10,-28,16,'#f4f4f0',bStk('#c8c8c0',.8))+bP('M-6,-28H26M10,-44V-12M-1,-40L21,-16M21,-40L-1,-16','none',' stroke="#dcdcd4" stroke-width=".8"')+bC(10,-28,16,'url(#pbHi)')+bC(26,-41,2,on?'#ff3b3b':'#5a1d1d',on?' style="filter:drop-shadow(0 0 2px #ff3b3b)"':'')+bPinL(['OUT','VCC','GND'],-7.4)}}),
  hcsr04:c=>({pins:pbRow(4),box:[-28,-50,58,1],art:c=>{const cyl=x=>bC(x,-28,13,'#c4cad0',bStk('#8b939b',.8))+bC(x,-28,10,'#2d2d2d')+bP(`M${x-8},-28H${x+8}M${x},-36V-20`,'none',' stroke="#555" stroke-width=".7"')+bC(x,-28,13,'url(#pbHi)');
-  return bLeg(0,-6,0,0)+bLeg(10,-6,10,0)+bLeg(20,-6,20,0)+bLeg(30,-6,30,0)+bR(-26,-48,82,42,'#1d5fa8',' rx="2"')+cyl(0)+cyl(30)+bR(11,-44,8,6,'#c4cad0',' rx="2"')+bTc(15,-10,`${c.dist} cm`,5,'#fff')}}),
- ping:c=>({pins:pbRow(3),box:[-22,-50,42,1],art:c=>{const cyl=x=>bC(x,-28,11,'#c4cad0',bStk('#8b939b',.8))+bC(x,-28,8,'#2d2d2d')+bC(x,-28,11,'url(#pbHi)');return bLeg(0,-6,0,0)+bLeg(10,-6,10,0)+bLeg(20,-6,20,0)+bR(-20,-48,60,42,'#1e7a3a',' rx="2"')+cyl(-6)+cyl(26)+bTc(10,-10,`${c.dist} cm`,5,'#fff')+bTc(10,-40,'PING)))',4.4,'#fff')}}),
- soil:c=>({pins:pbRow(3),box:[-12,-1,32,112],art:c=>bLeg(0,0,0,6)+bLeg(10,0,10,6)+bLeg(20,0,20,6)+bR(-10,4,40,26,'#1b1b1b',' rx="2"')+bTc(10,20,`${c.hum}%`,6,'#fff')+bP('M-8,30H6V100L-1,108L-8,100ZM14,30H28V100L21,108L14,100Z','#1b1b1b')+bR(-5,36,8,60,'#c9a227')+bR(17,36,8,60,'#c9a227')}),
+  return bLeg(0,-6,0,0)+bLeg(10,-6,10,0)+bLeg(20,-6,20,0)+bLeg(30,-6,30,0)+bR(-26,-48,82,42,'#1d5fa8',' rx="2"')+cyl(0)+cyl(30)+bR(11,-44,8,6,'#c4cad0',' rx="2"')+bTc(15,-12.5,`${c.dist} cm`,4,'#fff')+bPinL(['VCC','TRIG','ECHO','GND'],-7.6,'#fff',2.6)}}),
+ ping:c=>({pins:pbRow(3),box:[-22,-50,42,1],art:c=>{const cyl=x=>bC(x,-28,11,'#c4cad0',bStk('#8b939b',.8))+bC(x,-28,8,'#2d2d2d')+bC(x,-28,11,'url(#pbHi)');return bLeg(0,-6,0,0)+bLeg(10,-6,10,0)+bLeg(20,-6,20,0)+bR(-20,-48,60,42,'#1e7a3a',' rx="2"')+cyl(-6)+cyl(26)+bTc(10,-12.5,`${c.dist} cm`,4,'#fff')+bTc(10,-40,'PING)))',4.4,'#fff')+bPinL(['GND','5V','SIG'],-7.4)}}),
+ soil:c=>({pins:pbRow(3),box:[-12,-1,32,112],art:c=>bLeg(0,0,0,6)+bLeg(10,0,10,6)+bLeg(20,0,20,6)+bR(-10,4,40,26,'#1b1b1b',' rx="2"')+bTc(10,21,`${c.hum}%`,6,'#fff')+bPinL(['VCC','GND','SIG'],10.6)+bP('M-8,30H6V100L-1,108L-8,100ZM14,30H28V100L21,108L14,100Z','#1b1b1b')+bR(-5,36,8,60,'#c9a227')+bR(17,36,8,60,'#c9a227')}),
  servo:c=>({pins:pbRow(3),box:[-38,-108,58,1],art:c=>{const a=SIM()?(DEV(c).ang!=null?DEV(c).ang:90):90;return bWire('M0,-8C0,-30 -2,-44 -4,-58','#7a4a24',1.8)+bWire('M10,-8C10,-30 6,-44 2,-58','#d32f2f',1.8)+bWire('M20,-8C20,-30 14,-44 8,-58','#f07c1a',1.8)+bR(-5,-12,30,10,'#1b1b1b',' rx="1"')+
   bR(-36,-86,70,14,'#1f63c6',' rx="2"')+bR(-22,-100,42,44,'#2a6fd6',' rx="3"')+bShade(-22,-100,42,44,3)+bC(-6,-86,7,'#dfe3e8')+`<g transform="rotate(${90-a} -6 -86)">${bP('M-9,-86L-8,-118Q-6,-121 -4,-118L-3,-86Z','#f4f4f4',bStk('#bbb',.6))}</g>`+bC(-6,-86,3,'#bbb')+bTc(-1,-61,`${Math.round(a)}°`,5.5,'#fff')}}),
- encm:c=>({pins:pbRow(6),box:[-14,-82,114,1],art:c=>{const d=DEV(c),w=SIM()?Math.round(d.rpm||0):0;return bR(-5,-10,60,10,'#1e7a3a',' rx="1"')+rng(6).map(i=>bLeg(i*10,-4,i*10,0)).join('')+bR(-12,-70,64,46,'#f2c014',' rx="3"')+bShade(-12,-70,64,46,3)+bR(52,-62,44,30,'#c4cad0',' rx="4"')+bShade(52,-62,44,30,4)+
-  `<g transform="translate(20 -47)"><g class="${Math.abs(w)>1?'pbspin':''}">${bC(0,0,12,'#222')}${bR(-1.5,-12,3,24,'#f2c014')}</g></g>`+bTc(74,-43,`${w} rpm`,6,'#333')}}),
+ encm:c=>({pins:pbRow(6),box:[-14,-82,114,1],art:c=>{const d=DEV(c),w=SIM()?Math.round(d.rpm||0):0;
+  /* motor com encoder: eixo, caixa de redução, motor, placa do encoder com o ímã e o cabo de 6 vias até o conector */
+  const W=['#d32f2f','#f4f4f4','#2a2a2a','#1e63c8','#e8c020','#2f9e44'];let s='';
+  for(let i=5;i>=0;i--)s+=bWire(`M${73-i*.6},-30C${73-i*.6},-18 ${i*10},-22 ${i*10},-10`,W[i],1.3);
+  s+=bR(-5,-10,60,10,'#f2f2f2',bStk('#c9c9c9',.6)+' rx="1"')+rng(6).map(i=>bLeg(i*10,-2,i*10,0)).join('')+bPinL(['M+','M−','GND','VCC','A','B'],-4.2,'#333',2.8);
+  s+=bR(-12,-52,11,6,'#c3c8cc',' rx="1"')+bR(-12,-52,11,2,'#9aa1a7');
+  s+=bR(-2,-65,28,32,'#c9a43a',bStk('#9c7d22',.7)+' rx="2"')+bC(4,-59,1.5,'#7d6418')+bC(20,-59,1.5,'#7d6418')+bC(4,-39,1.5,'#7d6418')+bC(20,-39,1.5,'#7d6418');
+  s+=bR(26,-63,44,28,'#c4cad0',bStk('#8b939b',.7)+' rx="4"')+bTc(48,-46,`${w} rpm`,6,'#333',' font-weight="600"');
+  s+=bR(70,-70,7,42,'#1e7a3a',' rx="1"')+bC(73.5,-64,1,'#d4b45a')+bC(73.5,-34,1,'#d4b45a');
+  return s+`<g transform="translate(88 -49)"><g class="${Math.abs(w)>1?'pbspin':''}">${bC(0,0,10,'#222')}${bR(-1.5,-10,3,20,'#c9a43a')}</g></g>`}}),
  motdc:c=>{const gear=c.look==='gear';return{pins:[[0,0],[2,0]],box:[-26,-74,72,1],art:c=>{const m=SIM()&&rt.res&&rt.res.mot&&rt.res.mot[c.id],on=!!(m&&m.st==='run'),dir=m&&m.dir==='ccw'?'pbspinr':'pbspin';return bWire('M0,0C0,-12 2,-18 4,-26','#d32f2f',1.6)+bWire('M20,0C20,-12 18,-18 16,-26','#2a2a2a',1.6)+
-  (gear?bR(-24,-70,60,40,'#f2c014',' rx="3"')+bShade(-24,-70,60,40,3):bR(-22,-68,52,38,'#c4cad0',' rx="8"')+bShade(-22,-68,52,38,8)+bR(-24,-62,4,26,'#9aa2aa',' rx="1"'))+bR(30,-51,14,4,'#9aa2aa')+`<g transform="translate(48 -49)"><g class="${on?dir:''}">${bC(0,0,11,gear?'#222':'#e9ecef',bStk('#777',.8))}${bR(-1.5,-11,3,22,gear?'#f2c014':'#555')}</g></g>`}}},
+  (gear?bR(-24,-70,60,40,'url(#pbYel)',' rx="3"')+bShade(-24,-70,60,40,3)+bR(-24,-70,60,40,'none',' rx="3" stroke="#b08400" stroke-width=".8"')+bC(-14,-60,2,'#9a7500')+bC(26,-40,2,'#9a7500'):bR(-22,-68,52,38,'url(#pbMetV)',' rx="8" stroke="#868d94" stroke-width=".7"')+bR(-14,-68,2,38,'rgba(0,0,0,.12)')+bR(18,-68,2,38,'rgba(0,0,0,.12)')+bR(-24,-62,6,26,'#2b2f33',' rx="1.5"')+bC(-21,-54,1.4,'#c9a227')+bC(-21,-44,1.4,'#c9a227')+bR(30,-56,4,14,'#2b2f33',' rx="1"'))+bR(30,-51,14,4,'url(#pbMetV)')+`<g transform="translate(48 -49)"><g class="${on?dir:''}">${bC(0,0,11,gear?'#222':'#e9ecef',bStk('#777',.8))}${bR(-1.5,-11,3,22,gear?'#f2c014':'#555')}</g></g>`}}},
  mot1:null,
  neopx:c=>{const sh=c.shape||'px',n=sh==='px'?1:Math.max(1,Math.min(64,+c.n||8)),st=c=>[DEV(c).px||[],!SIM()||PWR(c,0,1,3.5)];
   if(sh==='ring'){const R=Math.max(26,n*3.4);return{pins:pbRow(4),box:[15-R-10,-2*R-24,15+R+10,1],art:c=>{const[col,on]=st(c);let s=rng(4).map(i=>bLeg(i*10,-8,i*10,0)).join('')+bP(`M${15-R-8},${-R-14}a${R+8},${R+8} 0 1 0 ${2*R+16},0a${R+8},${R+8} 0 1 0 ${-2*R-16},0ZM${15-R+8},${-R-14}a${R-8},${R-8} 0 1 1 ${2*R-16},0a${R-8},${R-8} 0 1 1 ${-2*R+16},0Z`,'#1b1b1b',' fill-rule="evenodd"');for(let i=0;i<n;i++){const a=-Math.PI/2+i*2*Math.PI/n;s+=npxDot(15+Math.cos(a)*R,-R-14+Math.sin(a)*R,col[i]||0,SIM()&&on,Math.min(6,Math.PI*R/n*.7))}return s}}}
-  if(sh==='strip'){const W=n*16+14;return{pins:pbRow(4),box:[-8,-36,W,1],art:c=>{const[col,on]=st(c);let s=rng(4).map(i=>bLeg(i*10,-10,i*10,0)).join('')+bR(-6,-34,W,22,'#f4f4f0',' rx="2"')+bR(-6,-34,W,22,'none',bStk('#cfcfc6',.8)+' rx="2"');for(let i=0;i<n;i++)s+=npxDot(6+i*16,-23,col[i]||0,SIM()&&on,6);return s}}}
+  if(sh==='strip'){const W=n*16+14;return{pins:pbRow(4),box:[-8,-36,W,1],art:c=>{const[col,on]=st(c);let s=rng(4).map(i=>bLeg(i*10,-10,i*10,0)).join('')+bR(-6,-34,W,22,'#f4f4f0',' rx="2"')+bR(-6,-34,W,22,'none',bStk('#cfcfc6',.8)+' rx="2"');for(let i=0;i<n;i++)s+=npxDot(6+i*16,-23,col[i]||0,SIM()&&on,6);return s+bPinL(['5V','GND','DIN','DO'],-13.4,'#555')}}}
   return{pins:pbRow(4),box:[-6,-40,36,1],art:c=>{const[col,on]=st(c);return rng(4).map(i=>bLeg(i*10,-8,i*10,0)).join('')+bC(15,-24,17,'#1b1b1b')+npxDot(15,-24,col[0]||0,SIM()&&on,8)}}},
  lcd:c=>({pins:pbRow(16),box:[-32,-150,190,1],art:c=>{const d=DEV(c),pw=!SIM()||PWR(c,1,0,3.5),bl=SIM()&&pw&&rt.ads&&rt.ads[c.id+':bl'],lines=SIM()&&pw&&d.on!==false?(d.lines||['','']):['',''];
   return rng(16).map(i=>bLeg(i*10,-8,i*10,0)).join('')+bR(-30,-148,186,140,'#1f6e3a',' rx="3"')+bShade(-30,-148,186,140,3)+[[-24,-142],[150,-142],[-24,-16],[150,-16]].map(([x,y])=>bC(x,y,3.6,'#c9a227')+bC(x,y,2,'#11441f')).join('')+
@@ -237,7 +253,15 @@ const PKGS={
  netl:c=>({pins:[[0,0]],sock:1,box:[-2,-16,40,2],art:c=>bP('M0,0V-12H6L10,-16H36V-6H10L6,-12','none',' stroke="#5d636b" stroke-width="1"')+bP('M10,-16H36V-6H10L6,-11Z','#fff3c4',bStk('#b89a2a',.8))+bT(12,-8.6,c.net||c.tag||'rede',6,'#5a4a10')}),
  xref:c=>({pins:[[0,0]],sock:1,box:[-2,-16,40,2],art:c=>bP('M10,-16H36V-6H10L6,-11Z','#dbe9ff',bStk('#5d84c4',.8))+bLeg(0,0,6,-11,1,'#5d636b')+bT(12,-8.6,c.tag||'ligação',6,'#1f3f7a')}),
 };
-PKGS.mot1=c=>PKGS.motdc(c);
+/* motor monofásico de indução: carcaça com aletas, tampa do ventilador atrás, caixa de ligação em cima, pés e eixo com chaveta */
+PKGS.mot1=c=>({pins:[[0,0],[2,0]],box:[-26,-76,78,1],art:c=>{const m=SIM()&&rt.res&&rt.res.mot&&rt.res.mot[c.id],on=!!(m&&m.st==='run'),dir=m&&m.dir==='ccw'?'pbspinr':'pbspin';
+  let s=bWire('M2,-30C2,-16 0,-10 0,0','#8a5a2b',1.6)+bWire('M18,-30C18,-16 20,-10 20,0','#1e63c8',1.6);
+  s+=bR(-16,-30,46,4,'#4f5862',' rx="1"')+bR(-14,-27,8,3,'#4f5862')+bR(22,-27,8,3,'#4f5862');
+  s+=bR(-23,-62,9,30,'#56616b',' rx="3"');for(let k=0;k<5;k++)s+=bR(-21,-58+k*5.6,5,1.6,'#3e474f');
+  s+=bR(-14,-64,42,34,'#7a8896',bStk('#5d6a76',.8)+' rx="4"');for(let k=0;k<5;k++)s+=bR(-12,-59+k*6,38,1.2,'#647280');
+  s+=bR(-2,-74,18,10,'#6c7a87',bStk('#5d6a76',.7)+' rx="1.5"')+bTc(7,-67,'L  N',3.6,'#e8ecf0');
+  s+=bR(28,-60,6,26,'#647280',' rx="1.5"')+bR(34,-49,12,4,'#c3c8cc')+bR(38,-50,5,1.4,'#8d949a');
+  return s+`<g transform="translate(47 -47)"><g class="${on?dir:''}">${bC(0,0,7,'#d9dde1',bStk('#8d949a',.6))}${bR(-1,-7,2,14,'#55595e')}</g></g>`}});
 PKGS.ard=c=>{const D2=[25,24,23,22,21,20,18,17,16,15,14,13],pins=[[15,20],[16,20],...D2.map(x=>[x,1]),...rng(6).map(i=>[20+i,20])],dum=[[9,1],[10,1],[11,1],[12,1],[26,1],[27,1],[11,20],[12,20],[13,20],[14,20],[17,20],[18,20]];
  return{pins,dum,sock:1,box:[-20,-2,282,212],art:c=>{const run=SIM()&&!rt.burnt[c.id],d13=pbOnS()&&VD(c,13,1)>2.5,B='#2c6ea6',W='#fff';
   let s=bP('M4,0H266L272,6V98L280,106V194L272,202V206Q272,210 268,210H4Q0,210 0,206V4Q0,0 4,0Z',B,bStk('#1e5585',1));
@@ -245,7 +269,7 @@ PKGS.ard=c=>{const D2=[25,24,23,22,21,20,18,17,16,15,14,13],pins=[[15,20],[16,20
   s+=bR(-18,46,52,42,'#c9c9c9',bStk('#9e9e9e',.8)+' rx="1"')+bR(-14,52,30,30,'#dcdcdc')+bR(-14,158,50,38,'#1e1e1e',' rx="2"')+bR(-14,164,10,26,'#2e2e2e');
   s+=bR(12,4,20,20,'#d9d9d9',bStk('#a9a9a9',.6)+' rx="2"')+bC(22,14,5.6,'#b4533a');
   s+=[[82,184],[104,184]].map(([x,y])=>bC(x,y,10,'#cfcfcf',bStk('#9e9e9e',.8))+bP(`M${x-10},${y}A10,10 0 0 0 ${x+10},${y}Z`,'#e9e9e9')).join('');
-  s+=bR(62,114,44,13,'#d9d9d9',bStk('#ababab',.6)+' rx="6.5"')+bTc(84,123,'16.000',5.2,'#9a9a9a')+bR(26,126,14,18,'#1e1e1e',' rx="1"')+bR(80,62,16,16,'#1e1e1e',' rx="1"')+bR(150,156,8,8,'#1e1e1e')+bR(244,138,8,6,'#1e1e1e');
+  s+=bR(62,114,44,13,'#d9d9d9',bStk('#ababab',.6)+' rx="6.5"')+bTc(84,123,'16.000',5.2,'#9a9a9a')+bR(26,126,14,18,'#1e1e1e',' rx="1"')+bR(80,62,16,16,'#1e1e1e',' rx="1"')+bR(120,98,8,8,'#1e1e1e')+bR(244,138,8,6,'#1e1e1e');
   s+=hdrStrip(90,10,10)+hdrStrip(200,10,8)+hdrStrip(110,200,8)+hdrStrip(200,200,6);
   s+=bR(126,124,144,24,'#1e1e1e',' rx="1.5"')+bP('M126,131a5,5 0 0 1 0,10','#2c6ea6')+bC(136,136,2.6,'#e0e0e0')+bC(260,136,2.6,'#e0e0e0');rng(14).forEach(i=>{s+=bR(130+i*10.2,120,4,4,'#b5b5b5')+bR(130+i*10.2,148,4,4,'#b5b5b5')});
   s+=bC(160,90,13,'none',bStk(W,2.4))+bT(160,95.5,'∞',17,W,' text-anchor="middle" font-weight="700"')+bTc(160,116,'ARDUINO',9.4,W,' font-weight="700" letter-spacing=".4"')+bR(182,78,46,24,'none',bStk(W,1.6)+' rx="12"')+bTc(205,96,'UNO',15,W,' font-weight="500"');
@@ -269,7 +293,7 @@ const pbSh=o=>S.sheets?(o&&o.sh)||1:1,pbCurSh=()=>S.sheets?S.cur||1:1,bdOn=bd=>p
 function pbHoles(){const m=new Map();for(const bd of(S.pb?S.pb.bds:[]))for(const h of bdHoles(bd)){const x=bd.x+h.hx*PBP,y=bd.y+h.hy*PBP;m.set(pbSh(bd)+'|'+x+','+y,{...h,bd:bd.id,sh:pbSh(bd),x,y})}PBH=m;return m}
 const pbRotP=([x,y],r)=>{r=((r%360)+360)%360;return r===90?[-y,x]:r===180?[-x,-y]:r===270?[y,-x]:[x,y]};
 const PKC=new Map();
-function pkgOf(c){const key=c.type+'|'+(c.m||'')+'|'+(c.k||'')+'|'+(c.pol?1:0)+'|'+(c.shape||'')+'|'+(c.n||'')+'|'+(c.look||'')+'|'+(c.Icmax||'')+'|'+(c.beta||'')+'|'+termsOf(c).length;let p=PKC.get(key);if(!p){p=pbPkg(c);PKC.set(key,p)}return p}
+function pkgOf(c){const key=c.type+'|'+(c.m||'')+'|'+(c.k||'')+'|'+(c.pol?1:0)+'|'+(c.shape||'')+'|'+(c.n||'')+'|'+(c.look||'')+'|'+(c.Icmax||'')+'|'+(c.beta||'')+'|'+(c.v||'')+'|'+(c.V||'')+'|'+termsOf(c).length;let p=PKC.get(key);if(!p){p=pbPkg(c);PKC.set(key,p)}return p}
 function pbPin(c,i){const p=pkgOf(c),q=p.pins[i];if(!q)return null;const r=pbRotP([q[0]*PBP,q[1]*PBP],c.pbr||0);return{x:(c.pbx||0)+r[0],y:(c.pby||0)+r[1]}}
 function pbBox(c){const b=pkgOf(c).box,p=[[b[0],b[1]],[b[2],b[1]],[b[0],b[3]],[b[2],b[3]]].map(q=>pbRotP(q,c.pbr||0));const xs=p.map(q=>q[0]+(c.pbx||0)),ys=p.map(q=>q[1]+(c.pby||0));return[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)]}
 function pbIns(c,i,H){const p=pkgOf(c);if(p.sock)return null;const q=pbPin(c,i);return q?(H||PBH||pbHoles()).get(pbSh(c)+'|'+q.x+','+q.y)||null:null}
@@ -293,14 +317,16 @@ function pbUF(){const p=new Map(),f=k=>{let r=k;while(p.has(r))r=p.get(r);let x=
 function pbPhys(){const H=pbHoles(),uf=pbUF(),ins=new Map();
  for(const c of S.comps){if(!pbVis(c)||!num(c.pbx))continue;termsOf(c).forEach((_,i)=>{const h=pbIns(c,i,H);if(h){ins.set(K(c.id,i),h);uf.u(K(c.id,i),'N'+h.net)}})}
  const node=e=>{if(e.c)return K(e.c,e.t);const bd=S.pb.bds.find(b=>b.id===e.bd);if(!bd)return'X';const h=H.get(pbSh(bd)+'|'+(bd.x+e.hx*PBP)+','+(bd.y+e.hy*PBP));return h?'N'+h.net:`H${e.bd}:${e.hx}:${e.hy}`};
- for(const w of S.pb.w)uf.u(node(w.a),node(w.b));return{uf,ins,H,node}}
+ for(const w of S.pb.w)uf.u(node(w.a),node(w.b));
+ /* ligações internas das placas (ex.: os vários GND do Arduino são o mesmo ponto) */
+ for(const f of XWIRES){try{for(const w of f())if(w.virt&&String(w.id).startsWith('ai'))uf.u(K(w.a.c,w.a.t),K(w.b.c,w.b.t))}catch(_){}}return{uf,ins,H,node}}
 /* ligações feitas por nome (fonte com o mesmo potencial, rótulo de rede, ligação entre folhas) */
 function pbNameJoin(uf){for(const c of S.comps){const k=c.type==='src'?'src:'+c.v+':'+(c.V!=null?c.V:''):c.type==='netl'?'net:'+(c.net||''):c.type==='xref'?'xr:'+(c.tag||''):null;if(k)uf.u(K(c.id,0),'N@'+k)}}
 function pbSync(){if(!S.pb)return false;
  S.pb.w=S.pb.w.filter(w=>[w.a,w.b].every(e=>e.c?(byId(e.c)&&e.t<termsOf(byId(e.c)).length):S.pb.bds.some(b=>b.id===e.bd)));
  const ph=pbPhys(),groups=new Map();
  for(const c of S.comps){if(!pbVis(c))continue;termsOf(c).forEach((_,i)=>{const k=K(c.id,i),r=ph.uf.f(k);if(r===k&&!ph.ins.has(k))return;if(!groups.has(r))groups.set(r,[]);groups.get(r).push(k)})}
- const sch=pbUF();for(const w of S.wires)if(!w.pb)sch.u(K(w.a.c,w.a.t),K(w.b.c,w.b.t));pbNameJoin(sch);
+ const sch=pbUF();for(const w of S.wires)if(!w.pb)sch.u(K(w.a.c,w.a.t),K(w.b.c,w.b.t));pbNameJoin(sch);for(const f of XWIRES){try{for(const w of f())if(w.virt&&String(w.id).startsWith('ai'))sch.u(K(w.a.c,w.a.t),K(w.b.c,w.b.t))}catch(_){}}
  const want=new Map(),spos=k=>{const[id,i]=k.split(':'),c=byId(id);return c?tp(c,+i):{x:0,y:0}};
  for(const g of groups.values()){if(g.length<2)continue;g.sort();const done=[g[0]];for(const k of g.slice(1)){if(sch.f(k)!==sch.f(g[0])){const P=spos(k);let best=done[0],bd=1e18;for(const d of done){const Q=spos(d),dd=(P.x-Q.x)**2+(P.y-Q.y)**2;if(dd<bd){bd=dd;best=d}}const key=[k,best].sort().join('|');want.set(key,[best,k]);sch.u(k,g[0])}done.push(k)}}
  let ch=false;const keep=[];for(const w of S.wires){if(!w.pb){keep.push(w);continue}const key=[K(w.a.c,w.a.t),K(w.b.c,w.b.t)].sort().join('|');if(want.has(key)){want.delete(key);keep.push(w)}else ch=true}
@@ -379,7 +405,6 @@ function pbBar(){const el=document.getElementById('pbbar');if(!el)return;const e
  const h=`<div class="pbgrp"><button data-pb="add" ${ed?'':'disabled'} title="Colocar outra protoboard na bancada">＋ Protoboard ▾</button><div class="pbmenu" hidden><button data-pb="full">Protoboard completa (830 furos)</button><button data-pb="half">Meia protoboard (400 furos)</button><button data-pb="mini">Mini protoboard (170 furos)</button></div></div>`+
   `<div class="pbgrp pbcols" role="group" aria-label="Cor do fio">${Object.keys(PBW).map(k=>`<button class="pbsw${(cur||'')===k||(!cur&&k===pbCol&&!wsel)?' on':''}" data-pbc="${k}" title="Fio ${PBW[k][0].toLowerCase()}" aria-label="Fio ${PBW[k][0].toLowerCase()}" style="--c:${PBW[k][1]}" ${ed?'':'disabled'}></button>`).join('')}</div>`+
   `<div class="pbgrp"><button data-pb="auto" ${ed?'':'disabled'} title="Encaixa as peças da bancada na protoboard e liga tudo com jumpers: vermelho no +, preto no −">Montar na protoboard</button></div>`+
-  `<div class="pbgrp"><button data-pb="rot" ${ed&&sel&&sel.c.size?'':'disabled'} title="Girar a peça selecionada (R)">⟳ Girar</button><button data-pb="del" ${ed&&(sel||pbSelW||pbSelB)?'':'disabled'} title="Apagar o que está selecionado (Del)">Apagar</button></div>`+
   (hid?`<span class="pbnote" title="Diagramas ladder, Grafcet, pneumática e itens virtuais não têm peça física">${hid} item(ns) só no esquema</span>`:'');
  if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h}}
 
@@ -440,7 +465,12 @@ function pbSetup(){const stage=document.querySelector('.stage');if(!stage||docum
  sv.innerHTML=`<defs><pattern id="pbGp" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="none"/><circle cx="5" cy="5" r=".55" fill="var(--pbgrid)"/></pattern>
   <linearGradient id="pbSh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient>
   <radialGradient id="pbHi" cx=".32" cy=".28" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></radialGradient>
-  <filter id="pbBl" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="4"/></filter></defs>
+  <filter id="pbBl" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="4"/></filter>
+  <linearGradient id="pbMet" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7c838a"/><stop offset=".35" stop-color="#e9edf0"/><stop offset=".6" stop-color="#c3c9ce"/><stop offset="1" stop-color="#80878e"/></linearGradient>
+  <linearGradient id="pbMetV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef1f3"/><stop offset=".45" stop-color="#c8ced3"/><stop offset=".55" stop-color="#b3bac0"/><stop offset="1" stop-color="#8a9198"/></linearGradient>
+  <linearGradient id="pbBlk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#363636"/><stop offset=".5" stop-color="#232323"/><stop offset="1" stop-color="#161616"/></linearGradient>
+  <linearGradient id="pbCyl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".35"/><stop offset=".3" stop-color="#fff" stop-opacity=".08"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".4"/></linearGradient>
+  <linearGradient id="pbYel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd84a"/><stop offset="1" stop-color="#d9a400"/></linearGradient></defs>
   <rect width="100%" height="100%" fill="var(--pbbg)"/><rect width="100%" height="100%" fill="url(#pbGp)"/><g id="pbW"><g id="pbB"></g><g id="pbJ"></g><g id="pbC"></g><g id="pbX"></g><g id="pbO"></g></g>`;
  const cv=document.getElementById('cv');cv.parentNode.insertBefore(sv,cv.nextSibling);
  const bar=document.createElement('div');bar.id='pbbar';stage.appendChild(bar);
@@ -611,7 +641,10 @@ function pbAutoMount(silent){if(mode!=='edit')return;pbInit();pbSheetBoard();
  const fit=(c,b)=>{const g=bdGeo(b),u=U(b),top=g.rows.slice(0,5),bot=g.rows.slice(5),pk=pkgOf(c),ys=[...new Set(pk.pins.map(q=>q[1]))].sort((a,z)=>a-z),xs=pk.pins.map(q=>q[0]),x0=Math.min(...xs),x1=Math.max(...xs),dy=ys[ys.length-1]-ys[0];
   const sy=[...top].reverse().find(y=>bot.includes(y+dy)),opts=ys.length===1?[[top[2]-ys[0],'t'],[bot[2]-ys[0],'b']]:dy===1?[[top[1]-ys[0],'t'],[bot[1]-ys[0],'b']]:ys.length===2&&sy!=null?[[sy-ys[0],'s']]:null;if(!opts)return null;
   const bx0=Math.min(x0,Math.floor(pk.box[0]/PBP)+1),bx1=Math.max(x1,Math.ceil(pk.box[2]/PBP)-1);
-  for(const[y0,half]of opts)for(let col=3;col+x1-x0<=g.n+1;col++){const cols=[];for(let x=bx0;x<=bx1;x++)if(col+x-x0>=1)cols.push(col+x-x0);const fr=cols.concat([cols[cols.length-1]+1,cols[cols.length-1]+2]).every(cc=>cc<=g.n+1&&(half==='t'?!u.t[cc]:half==='b'?!u.b[cc]:!u.t[cc]&&!u.b[cc]));if(!fr)continue;
+  for(const[y0,half0]of opts)for(let col=3;col+x1-x0<=g.n+1;col++){if(col+bx0-x0<1)continue;const cols=[];for(let x=bx0;x<=bx1;x++)cols.push(col+x-x0);
+   /* peça alta (LCD, módulo…) cujo desenho passa para a outra metade da placa: ocupa as duas metades */
+   const top=y0+pk.box[1]/PBP,bot=y0+pk.box[3]/PBP,half=half0==='b'&&top<g.mid?'s':half0==='t'&&bot>g.mid?'s':half0;
+   const fr=cols.concat([cols[cols.length-1]+1,cols[cols.length-1]+2]).every(cc=>cc<=g.n+1&&(half==='t'?!u.t[cc]:half==='b'?!u.b[cc]:!u.t[cc]&&!u.b[cc]));if(!fr)continue;
    cols.concat([cols[cols.length-1]+1,cols[cols.length-1]+2]).forEach(cc=>{if(half!=='b')u.t[cc]=true;if(half!=='t')u.b[cc]=true});return{x:b.x+(col-x0)*PBP,y:b.y+y0*PBP}}return null};
  let placed=0;const out=[];/* mantém a ordem em que as peças estão na bancada (da esquerda para a direita) */parts.sort((a,b)=>(a.pbx-b.pbx)||(a.pby-b.pby));
  for(const c of parts){let pos=null;for(const b of boards){pos=fit(c,b);if(pos)break}if(!pos&&boards.length<4){pos=fit(c,newBoard())}if(!pos){out.push(c);continue}c.pbr=0;c.pbx=pos.x;c.pby=pos.y;placed++}

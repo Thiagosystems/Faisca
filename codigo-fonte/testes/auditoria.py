@@ -13,7 +13,7 @@ def page(b,lang='pt',vp=(1600,1000)):
     pg.on('pageerror',lambda e:note('pageerror',str(e)))
     pg.on('console',lambda m:note('console.'+m.type,m.text) if m.type=='error' and 'net::' not in m.text and 'Failed to load resource' not in m.text else None)
     cfg='{"lang":"en"}' if lang=='en' else '{}'
-    pg.add_init_script(f"localStorage.setItem('faisca-tour-v1','1');localStorage.setItem('faisca-cfg',{json.dumps(cfg)})")
+    pg.add_init_script(f"try{{localStorage.setItem('faisca-tour-v1','1');localStorage.setItem('faisca-cfg',{json.dumps(cfg)})}}catch(e){{}}")
     pg.goto(F);pg.wait_for_timeout(600);return pg
 
 with sync_playwright() as p:

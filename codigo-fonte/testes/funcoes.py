@@ -11,7 +11,7 @@ H="""S={comps:[],wires:[],seq:1};ensureDoc();const N=(t,p,x,y)=>{const c=placeCo
 with sync_playwright() as p:
     b=p.chromium.launch();ctx=b.new_context(viewport={'width':1600,'height':1000},accept_downloads=True);pg=ctx.new_page();pg.route('http*://**',lambda r:r.abort())
     erros=[];pg.on('pageerror',lambda e:erros.append(str(e)))
-    pg.add_init_script("localStorage.setItem('faisca-tour-v1','1')");pg.goto(F);pg.wait_for_timeout(700)
+    pg.add_init_script("try{localStorage.setItem('faisca-tour-v1','1')}catch(e){}");pg.goto(F);pg.wait_for_timeout(700)
     ev=lambda js:pg.evaluate("(()=>{"+H+js+"})()")
     print('== componentes na grade')
     off=pg.evaluate("""(()=>{const o=[];for(const[cat,items]of PAL)for(const it of items){if(['gstep','blkicon'].includes(it[1]))continue;const c={...makeComp(it[1],it[2]||{}),x:0,y:0,r:0};if(termsOf(c).some(q=>q[0]%20||q[1]%20))o.push(it[0])}return o})()""")

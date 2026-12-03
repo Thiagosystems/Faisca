@@ -13,7 +13,7 @@ def ok(nome, cond, info=''):
     if not cond: falhas.append(nome)
 
 JS_UTIL = r"""
-window.T_inv=function(){const P=[];if(!S.pb)return P;const ph=pbPhys(),sch=pbUF();for(const w of S.wires)sch.u(K(w.a.c,w.a.t),K(w.b.c,w.b.t));
+window.T_inv=function(){const P=[];if(!S.pb)return P;const ph=pbPhys(),sch=pbUF();for(const w of S.wires)sch.u(K(w.a.c,w.a.t),K(w.b.c,w.b.t));for(const f of XWIRES){try{for(const w of f())if(w.virt&&String(w.id).startsWith('ai'))sch.u(K(w.a.c,w.a.t),K(w.b.c,w.b.t))}catch(_){}}
  for(const w of S.wires)if(w.pb&&ph.uf.f(K(w.a.c,w.a.t))!==ph.uf.f(K(w.b.c,w.b.t)))P.push('fio automático sem ligação física '+w.id);
  const g=new Map();for(const c of S.comps){if(!pbVis(c))continue;termsOf(c).forEach((_,i)=>{const k=K(c.id,i),r=ph.uf.f(k);if(!g.has(r))g.set(r,[]);g.get(r).push(k)})}
  for(const ks of g.values())for(const k of ks.slice(1))if(sch.f(k)!==sch.f(ks[0]))P.push('ligação física sem fio no esquema '+ks[0]+' '+k);
@@ -57,7 +57,7 @@ with sync_playwright() as p:
     b = p.chromium.launch()
     pg = b.new_page(viewport={'width': 1500, 'height': 950})
     pg.route('http*://**', lambda r: r.abort())
-    pg.add_init_script("localStorage.setItem('faisca-tour-v1','1')")
+    pg.add_init_script("try{localStorage.setItem('faisca-tour-v1','1')}catch(e){}")
     erros = []
     pg.on('pageerror', lambda e: erros.append(str(e)))
     pg.goto('file://' + os.path.abspath(HTML)); pg.wait_for_timeout(600)
@@ -164,7 +164,7 @@ with sync_playwright() as p:
     print('== celular: tocar nas peças durante a simulação')
     b = p.chromium.launch()
     pg = b.new_page(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True)
-    pg.route('http*://**', lambda r: r.abort()); pg.add_init_script("localStorage.setItem('faisca-tour-v1','1')")
+    pg.route('http*://**', lambda r: r.abort()); pg.add_init_script("try{localStorage.setItem('faisca-tour-v1','1')}catch(e){}")
     pg.on('pageerror', lambda e: erros.append(str(e)))
     pg.goto('file://' + os.path.abspath(HTML)); pg.wait_for_timeout(500)
     pg.evaluate("()=>{S={comps:[],wires:[],seq:1};let sx=0;const A=(t,p,x,y)=>{const c=placeComp(makeComp(t,p),sx+=200,0,0);c.pbx=x;c.pby=y;c.pbr=0;S.comps.push(c);return c};const B=A('bat',{V:9},-80,200),T=A('tact',{},110,80),Rr=A('res',{R:470},150,40),L=A('led',{},190,60);"

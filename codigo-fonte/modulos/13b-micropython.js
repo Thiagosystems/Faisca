@@ -400,7 +400,15 @@ function pyRun(prog,api){const{c,M,S0}=api;const BUD=1500;let ops=0,curLn=0;
  const MODS={machine:machineM,time:timeM,utime:timeM,network:networkM,neopixel:mod('neopixel',{NeoPixel:NPF}),random:randM,urandom:randM,math:mathM,sys:sysM,usys:sysM,ssd1306:oledM,i2c_lcd:lcdM,lcd_api:mod('lcd_api',{LcdApi:{__pycls:1,n:'LcdApi',base:null,d:{}}}),micropython:mpM,gc:gcM,dht:dhtM,
   esp32:mod('esp32',{raw_temperature:B(()=>113),hall_sensor:B(()=>0)}),rp2:mod('rp2',{}),esp:mod('esp',{osdebug:B(()=>null)}),uos:mod('os',{uname:B(()=>pyTup(['rp2','faisca','1.23','v1.23',PICO?'Raspberry Pi Pico':'ESP32'])),listdir:B(()=>['main.py'])}),os:null,ubinascii:null,
   struct:mod('struct',{pack:B(()=>{const r=[];r.__b=1;return r}),unpack:B(()=>pyTup([]))})};MODS.os=MODS.uos;
- const getMod=n=>{const m=MODS[n];if(!m)err('ImportError',`o módulo "${n}" não existe no simulador (disponíveis: machine, time, network, neopixel, ssd1306, i2c_lcd, dht, random, math, sys)`);return m};
+ /* internet simulada no MicroPython (ESP32): urequests/requests e json */
+ const toPy=v=>Array.isArray(v)?v.map(toPy):v&&typeof v==='object'?(()=>{const d=new PyDict();for(const k in v)d.set(k,toPy(v[k]));return d})():v;
+ const fromPy=v=>v instanceof PyFloat?v.v:v instanceof PyDict?Object.fromEntries(v.keys().map(k=>[String(k),fromPy(v.get(k)[1])])):Array.isArray(v)?v.map(fromPy):v;
+ const jsonM=mod('json',{loads:B(a=>{try{return toPy(JSON.parse(pyStr(a[0])))}catch(e){err('ValueError','JSON inválido')}}),dumps:B(a=>JSON.stringify(fromPy(a[0])))});
+ const reqF=m=>B(function*(a,kw){yield wait(.25);if(!wifi.connected())err('OSError','[Errno 113] EHOSTUNREACH (o Wi-Fi não está conectado)');const net=window.FZNET;
+  const body=kw.json!=null?JSON.stringify(fromPy(kw.json)):kw.data!=null?pyStr(kw.data):'';const[code,txt]=net?net(pyStr(a[0]),m,body):[404,'Not Found'];
+  const o={__repr:()=>'<Response>',status_code:code,reason:code===200?'OK':'Not Found',text:txt,content:txt,json:B(()=>{try{return toPy(JSON.parse(txt))}catch(e){err('ValueError','a resposta não é JSON')}}),close:B(()=>null)};return o});
+ MODS.urequests=MODS.requests=mod('urequests',{get:reqF('GET'),post:reqF('POST'),put:reqF('PUT'),delete:reqF('DELETE')});MODS.json=MODS.ujson=jsonM;
+ const getMod=n=>{const m=MODS[n];if(!m)err('ImportError',`o módulo "${n}" não existe no simulador (disponíveis: machine, time, network, urequests, json, neopixel, ssd1306, i2c_lcd, dht, random, math, sys)`);return m};
  return(function*(){try{yield* runB(prog,GL)}catch(x){if(x instanceof STOP)return;if(x instanceof PyErr){out(`Traceback (most recent call last):\n  File "main.py", line ${x.ln}\n${x.type}: ${x.pmsg}\n`);throw{msg:`Linha ${x.ln}: ${x.type}: ${x.pmsg}`}}if(x===BRK||x===CONT)throw{msg:`Linha ${curLn}: break/continue fora de laço`};if(x instanceof RET)throw{msg:`Linha ${curLn}: return fora de função`};throw x}})()}
 
 /* Wi-Fi simulado compartilhado (C++ e MicroPython) */

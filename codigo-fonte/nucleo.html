@@ -167,7 +167,7 @@ dialog::backdrop{background:rgba(8,14,24,.55)}
 .plist small{grid-column:1;color:var(--muted);font-size:12px;padding-left:6px}
 .plist .pa{grid-column:2;grid-row:1 / span 2;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 @media (max-width:560px){.plist li{grid-template-columns:1fr}.plist .pa{grid-column:1;grid-row:auto;justify-content:flex-start}}
-#hint{position:absolute;left:12px;bottom:10px;right:12px;font-size:12px;color:var(--muted);pointer-events:none;text-shadow:0 0 5px var(--stage)}
+#hint{display:none!important;position:absolute;left:12px;bottom:10px;right:12px;font-size:12px;color:var(--muted);pointer-events:none;text-shadow:0 0 5px var(--stage)}
 .side{overflow:auto;border-left:1px solid var(--line);background:var(--panel);padding:12px;display:flex;flex-direction:column;gap:12px}
 .card{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
 .card h3{margin:0 0 8px;font-size:14px}
@@ -397,7 +397,7 @@ details.howto{margin:0 0 8px}details.howto>summary{list-style:none;cursor:pointe
   <button id="pchip" class="pchip" type="button"></button>
   <div id="banner" hidden></div>
   <div id="toast" role="status" hidden></div>
-  <div id="hint"></div>
+  <div id="hint" hidden style="display:none"></div>
  </section>
  <aside class="side">
   <section id="props" class="card"></section>
@@ -1628,7 +1628,7 @@ function issueMap(){const m={};for(const it of ISS.issues){if(it.lvl==='info')co
 function renderOverlay(){let h='';
  if(mode==='edit'&&tool&&tool.key){const c=tool.proto;h+=`<g class="ghost" transform="translate(${snap(ptr.x)} ${snap(ptr.y)}) rotate(${tool.r||0})">${D(c).draw({...c,r:tool.r||0})}</g>`}
  if(mode==='edit'&&tool&&tool.from){const c=byId(tool.from.c);if(c){const p=tp(c,tool.from.t),q=hoverConn&&hoverConn.k==='t'?hoverConn.p:hoverConn&&hoverConn.k==='w'?hoverConn.p:orthoPt(p,ptr);h+=`<path class="wprev" d="${wpath(p,q)}"/><circle class="wstart" cx="${p.x}" cy="${p.y}" r="6"/>`}}
- if(diagOn){const m=issueMap();for(const id in m){const c=byId(id);if(!c||!onSheet(c))continue;const b=wbox(c);h+=`<g class="badge ${m[id]}" transform="translate(${b[2]-2} ${b[1]+2})"><circle r="8"/><text y="4">!</text></g>`}}
+ if(diagOn){const m=issueMap();for(const id in m){const c=byId(id);if(!c||!onSheet(c))continue;const b=wbox(c);h+=`<g class="badge ${m[id]}" transform="translate(${b[2]+7} ${b[1]-7})"><circle r="8"/><text y="4">!</text></g>`}}
  if(drag&&drag.type==='box'){const x=Math.min(drag.x0,drag.x1),y=Math.min(drag.y0,drag.y1);h+=`<rect class="selbox" x="${x}" y="${y}" width="${Math.abs(drag.x1-drag.x0)}" height="${Math.abs(drag.y1-drag.y0)}"/>`}
  if(flashIds)flashIds.forEach(id=>{const c=byId(id);if(!c||!onSheet(c))return;const b=wbox(c);h+=`<rect class="flash" x="${b[0]-6}" y="${b[1]-6}" width="${b[2]-b[0]+12}" height="${b[3]-b[1]+12}" rx="7"/>`});
  if(mode==='edit'&&!tool){const w=selWire(),H=w&&whandle(w);if(H)h+=`<g class="wh" data-w="${w.id}" data-o="${H.o}" transform="translate(${H.x} ${H.y})" style="pointer-events:all;cursor:${H.o==='v'?'ns-resize':'ew-resize'}"><circle r="16" fill="transparent" stroke="none"/><circle class="whc" r="6"/></g>`}

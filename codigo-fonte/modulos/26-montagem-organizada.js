@@ -180,4 +180,25 @@ function pbMountNew(silent){const F=k=>{window.pbMountWhy=k;return false};
  toast(LANG==='en'?`Auto assembly: ${parts.length} part(s) and ${S.pb.w.length} jumper(s)`+(best.nX?` (${best.nX} crossing(s) could not be avoided).`:', no crossing wires.'):`Montagem automática: ${parts.length} peça(s) e ${S.pb.w.length} jumper(s)`+(best.nX?` (${best.nX} cruzamento(s) não deu para evitar).`:', sem fios cruzados.'));requestAnimationFrame(pbFit);return true}
 const _old=pbAutoMount;pbAutoMount=function(silent){let ok=false;try{ok=pbMountNew(silent)}catch(e){console.error(e);ok=false}if(!ok)return _old(silent)};
 window.pbMountNew=pbMountNew;window.pbAutoMountOld=_old;
+
+/* ---------- mover peça na protoboard: os jumpers que só serviam a ela vão junto ----------
+   Antes: arrastar a pilha deixava os jumpers no lugar antigo e o esquema desenhava fios dando volta
+   até a peça. Agora: o jumper cuja tira ficou vazia muda a ponta para a tira nova do mesmo pino
+   (ou para o próprio terminal, se a peça saiu da placa). Nenhum fio novo aparece. */
+function pbFollow(ids,orig){if(!S.pb||!S.pb.w.length)return 0;const H=pbHoles(),mv=new Set(ids),hk=(bd,hx,hy)=>{for(const h of H.values())if(h.bd===bd&&h.hx===hx&&h.hy===hy)return h;return null};
+ const busy=new Set(),stay=new Map(),key=h=>h.bd+'|'+h.hx+','+h.hy;
+ for(const c of S.comps){if(!pbVis(c)||!num(c.pbx)||!onSheet(c))continue;termsOf(c).forEach((_,i)=>{const h=pbIns(c,i,H);if(!h)return;busy.add(key(h));if(!mv.has(c.id))stay.set(h.net,1)})}
+ for(const w of S.pb.w)for(const e of[w.a,w.b])if(e.bd)busy.add(e.bd+'|'+e.hx+','+e.hy);
+ let n=0;
+ for(const id of ids){const c=byId(id),o=orig[id];if(!c||!o||!num(c.pbx))continue;const nx=c.pbx,ny=c.pby;
+  c.pbx=o.x;c.pby=o.y;const old=termsOf(c).map((_,i)=>({h:pbIns(c,i,H),q:pbPin(c,i)}));c.pbx=nx;c.pby=ny;
+  termsOf(c).forEach((_,i)=>{const oh=old[i].h;if(!oh||stay.has(oh.net))return;const nh=pbIns(c,i,H),q=pbPin(c,i),dx=q.x-old[i].q.x,dy=q.y-old[i].q.y;
+   for(const w of S.pb.w)for(const s of['a','b']){const e=w[s];if(!e.bd)continue;const h=hk(e.bd,e.hx,e.hy);if(!h||h.net!==oh.net)continue;
+    const oe=pbEndPos(w[s==='a'?'b':'a'])||{x:h.x+dx,y:h.y+dy};let to=null;if(nh){let bd=1e18;for(const g of H.values()){if(g.net!==nh.net||busy.has(key(g)))continue;const d=(g.x-oe.x)**2+(g.y-oe.y)**2;if(d<bd){bd=d;to=g}}}
+    busy.delete(key(h));if(to){w[s]={bd:to.bd,hx:to.hx,hy:to.hy};busy.add(key(to))}else w[s]={c:c.id,t:i};delete w.p;n++}})}
+ return n}
+window.pbFollow=pbFollow;
+/* enquanto arrasta, não desenha as ligações provisórias da peça (os jumpers vão junto ao soltar) */
+{const _vis=pbVisibleWires;pbVisibleWires=function(ph){const out=_vis(ph),d=pbDrag;if(!(d&&d.t==='part'&&d.moved&&d.ids))return out;const m=new Set(d.ids);return out.filter(v=>v.k!=='s'||!(m.has(v.w.a.c)||m.has(v.w.b.c)))}}
+addEventListener('pointerup',()=>{const d=pbDrag;if(d&&d.t==='part'&&d.moved&&d.orig)try{pbFollow(d.ids,d.orig)}catch(e){console.error(e)}},true);
 }
